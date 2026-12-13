@@ -1,0 +1,53 @@
+project:
+  type: website
+
+website:
+  title: "California: Affordability and Incarceration"
+  sidebar:
+    search: true
+    pinned: true
+    tools: 
+      - icon: github
+        menu: 
+          - text: My GitHub
+            href: https://github.com/evilensky-01
+          - text: Full Analysis Repository
+            href: https://github.com/evilensky-01/proj02-affordability-and-incarceration
+    contents: 
+      - text: Overview
+        href: homepage.qmd
+      - section: "Getting Started"
+        contents: 
+          - text: Data Sources
+            href: data_sources.qmd
+          - text: Data Management
+            href: data_management.qmd
+      - section: "Analysis"
+        contents: 
+          - text: Exploring the Data
+            href: explore_data.qmd
+          - text: Modeling the Data
+            href: model_data.qmd
+          - text: Results and Conclusions
+            href: results.qmd
+      - section: "About"
+        contents: 
+          - text: Ethics, Privacy, and AI Use
+            href: ethics_privacy_ai.qmd
+          - text: Limitations
+            href: limitations.qmd
+
+format:
+  html:
+    code-fold: true
+    theme:
+       light: journal
+       dark: darkly
+    css: styles.css
+    toc: true
+
+execute:
+  freeze: true
+  echo: true
+  warning: false
+  message: false
