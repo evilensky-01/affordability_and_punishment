@@ -11,7 +11,7 @@
     "href": "homepage.html",
     "title": "Overview",
     "section": "",
-    "text": "This is a Quarto website.\nTo learn more about Quarto websites visit https://quarto.org/docs/websites.\n\n\nCode\n1 + 1\n\n\n[1] 2",
+    "text": "The Problem\nIn theory, social welfare programs help mitigate crime and poverty, acting as a socioeconomic insurance against criminal behavior. Assessing affordable housing’s affect on incarcerated population levels could potentially indicate an economic insurance against the costs surrounding jailing, court fees, regular imprisonment costs,\n\n\nThe Question\nDoes the availability of affordable housing affect the average total jail population rate of a county?\n\n\nThe Method\nWith my selected datasets, I will use linear regression to model the rate of available Section 8 housing units (per 100k people) as a predictor for the average total jail population rate (per 100k people).",
     "crumbs": [
       "Overview"
     ]
