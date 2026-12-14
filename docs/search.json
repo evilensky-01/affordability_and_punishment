@@ -1,0 +1,188 @@
+[
+  {
+    "objectID": "model_data.html",
+    "href": "model_data.html",
+    "title": "Modeling the Data",
+    "section": "",
+    "text": "The final models for this project, based on the visualizations from Exploring the Data, used these variables:\n\nlog_total_jail_pop_rate\ntotal_jail_pop_rate\navailable_unit_rate\nurbanicity\necon_region_grouped\n\nInformation on these variables can be found in Data Management.\ntotal_jail_pop_rate and log_total_jail_pop_rate are both outcome variables that we will see in Linear Models. For both, the baseline is a rural county in the Bay Area.\n\n\nTable 1 shows the tidy model coefficient estimates for the non-log-transformed model (uses total_jail_pop_rate), and Table 2 shows the tidy model coefficient estimates for the log-transformed model (uses log_total_jail_pop_rate). Figure 1 displays the residual plots for the first model (Figure 1 (a)) and the log model (Figure 1 (b)).\n\n\nCode\nproject_fit &lt;- linear_reg() |&gt;\n    set_engine(\"lm\") |&gt;\n    fit(\n      total_jail_pop_rate ~ available_unit_rate * urbanicity + econ_region_grouped,\n      data = afford_grouped_log\n      )\n\nproject_fit |&gt; \n  tbl_regression(\n    intercept = TRUE, # includes intercept\n    estimate_fun = label_style_sigfig(digits = 4), # rounds the coefficient digits to 4 decimals\n    conf.int = FALSE # removes confidence interval. It will be shown in bootstrapping.\n    ) |&gt;\n  as_gt() |&gt; # makes into gt object compatible with the opt_interactive function\n  opt_interactive(use_compact_mode = TRUE) # allows for tabs in the table\n\n\n\n\nTable 1: Model coefficient estimates (no log)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nCode\nproject_log_fit &lt;- linear_reg() |&gt;\n    set_engine(\"lm\") |&gt;\n    fit(\n      log_total_jail_pop_rate ~ available_unit_rate * urbanicity + econ_region_grouped,\n      data = afford_grouped_log\n      )\n\nproject_log_fit |&gt; \n  tbl_regression(\n    intercept = TRUE, # includes intercept\n    estimate_fun = label_style_sigfig(digits = 4), # rounds the coefficient digits to 4 decimals\n    conf.int = FALSE # removes confidence interval. It will be shown in bootstrapping.\n    ) |&gt;\n  as_gt() |&gt; # makes into gt object compatible with the opt_interactive function\n  opt_interactive(use_compact_mode = TRUE) # allows for tabs in the table\n\n\n\n\nTable 2: log Model coefficient estimates\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nCode\nproject_fit_aug &lt;- augment(project_fit$fit)\n\nggplot(project_fit_aug, mapping = aes(x = .fitted, y = .resid)) +\n  geom_point(alpha = 0.5) +\n  geom_hline(yintercept = 0, color = \"black\", lty = \"dashed\") +\n  labs(\n    x = \"Predicted jail population rate\", \n    y = \"Residuals\"\n    ) +\n  theme_minimal()\n\nproject_log_fit_aug &lt;- augment(project_log_fit$fit)\n\nggplot(project_log_fit_aug, mapping = aes(x = .fitted, y = .resid)) +\n  geom_point(alpha = 0.5) +\n  geom_hline(yintercept = 0, color = \"black\", lty = \"dashed\") +\n  labs(\n    x = \"Predicted log(jail population rate)\", \n    y = \"Residuals\"\n    ) +\n  theme_minimal()\n\n\n\n\nFigure 1: Residual plots\n\n\n\n\n\n\n\n\n\n\n(a) Residuals for predicted jail population rate\n\n\n\n\n\n\n\n\n\n\n\n(b) Residuals for predicted log-transformed jail population rate\n\n\n\n\n\n\n\n\nBoth models exhibit non-constant variance, as seen in Figure 1, but the non-transformed model has \\(R^2_{\\text{adj}}\\) = 0.6050122, and the log-transformed model has \\(R^2_{\\text{adj}}\\) = 0.6918602. Given that \\(R^2_{\\text{adj}}\\) is higher for the log-linear model, I went forward with that model in bootstrapping.",
+    "crumbs": [
+      "Analysis",
+      "Modeling the Data"
+    ]
+  },
+  {
+    "objectID": "model_data.html#linear-models",
+    "href": "model_data.html#linear-models",
+    "title": "Modeling the Data",
+    "section": "",
+    "text": "Table 1 shows the tidy model coefficient estimates for the non-log-transformed model (uses total_jail_pop_rate), and Table 2 shows the tidy model coefficient estimates for the log-transformed model (uses log_total_jail_pop_rate). Figure 1 displays the residual plots for the first model (Figure 1 (a)) and the log model (Figure 1 (b)).\n\n\nCode\nproject_fit &lt;- linear_reg() |&gt;\n    set_engine(\"lm\") |&gt;\n    fit(\n      total_jail_pop_rate ~ available_unit_rate * urbanicity + econ_region_grouped,\n      data = afford_grouped_log\n      )\n\nproject_fit |&gt; \n  tbl_regression(\n    intercept = TRUE, # includes intercept\n    estimate_fun = label_style_sigfig(digits = 4), # rounds the coefficient digits to 4 decimals\n    conf.int = FALSE # removes confidence interval. It will be shown in bootstrapping.\n    ) |&gt;\n  as_gt() |&gt; # makes into gt object compatible with the opt_interactive function\n  opt_interactive(use_compact_mode = TRUE) # allows for tabs in the table\n\n\n\n\nTable 1: Model coefficient estimates (no log)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nCode\nproject_log_fit &lt;- linear_reg() |&gt;\n    set_engine(\"lm\") |&gt;\n    fit(\n      log_total_jail_pop_rate ~ available_unit_rate * urbanicity + econ_region_grouped,\n      data = afford_grouped_log\n      )\n\nproject_log_fit |&gt; \n  tbl_regression(\n    intercept = TRUE, # includes intercept\n    estimate_fun = label_style_sigfig(digits = 4), # rounds the coefficient digits to 4 decimals\n    conf.int = FALSE # removes confidence interval. It will be shown in bootstrapping.\n    ) |&gt;\n  as_gt() |&gt; # makes into gt object compatible with the opt_interactive function\n  opt_interactive(use_compact_mode = TRUE) # allows for tabs in the table\n\n\n\n\nTable 2: log Model coefficient estimates",
+    "crumbs": [
+      "Analysis",
+      "Modeling the Data"
+    ]
+  },
+  {
+    "objectID": "model_data.html#model-selection",
+    "href": "model_data.html#model-selection",
+    "title": "Modeling the Data",
+    "section": "",
+    "text": "Code\nproject_fit_aug &lt;- augment(project_fit$fit)\n\nggplot(project_fit_aug, mapping = aes(x = .fitted, y = .resid)) +\n  geom_point(alpha = 0.5) +\n  geom_hline(yintercept = 0, color = \"black\", lty = \"dashed\") +\n  labs(\n    x = \"Predicted jail population rate\", \n    y = \"Residuals\"\n    ) +\n  theme_minimal()\n\nproject_log_fit_aug &lt;- augment(project_log_fit$fit)\n\nggplot(project_log_fit_aug, mapping = aes(x = .fitted, y = .resid)) +\n  geom_point(alpha = 0.5) +\n  geom_hline(yintercept = 0, color = \"black\", lty = \"dashed\") +\n  labs(\n    x = \"Predicted log(jail population rate)\", \n    y = \"Residuals\"\n    ) +\n  theme_minimal()\n\n\n\n\nFigure 1: Residual plots\n\n\n\n\n\n\n\n\n\n\n(a) Residuals for predicted jail population rate\n\n\n\n\n\n\n\n\n\n\n\n(b) Residuals for predicted log-transformed jail population rate\n\n\n\n\n\n\n\n\nBoth models exhibit non-constant variance, as seen in Figure 1, but the non-transformed model has \\(R^2_{\\text{adj}}\\) = 0.6050122, and the log-transformed model has \\(R^2_{\\text{adj}}\\) = 0.6918602. Given that \\(R^2_{\\text{adj}}\\) is higher for the log-linear model, I went forward with that model in bootstrapping.",
+    "crumbs": [
+      "Analysis",
+      "Modeling the Data"
+    ]
+  },
+  {
+    "objectID": "model_data.html#log-linear-model-explanation",
+    "href": "model_data.html#log-linear-model-explanation",
+    "title": "Modeling the Data",
+    "section": "Log-Linear Model Explanation",
+    "text": "Log-Linear Model Explanation\nLet \\(\\log(Y_0) = \\beta_0 + \\beta_1 x_1\\) and \\(\\log(Y_1) = \\beta_0 + \\beta_1 (x_1 + 1)\\). To measure the difference in effect for \\(Y_1\\), start with \\[\n\\log(Y_1) - \\log(Y_0) = \\beta_0 + \\beta_1 (x_1 + 1) - (\\beta_0 + \\beta_1 x_1) = \\beta_1\n\\] With log rules, we can get \\[\n\\log(Y_1) - \\log(Y_0) = \\log \\bigg( \\frac{Y_1}{Y_0} \\bigg) = \\beta_1\n\\] After exponentiating, \\[\n\\frac{Y_1}{Y_0} = \\exp(\\beta_1)\n\\] Subtracting 1, we can get \\[\n\\frac{Y_1}{Y_0} - 1 = \\frac{Y_1 - Y_0}{Y_0} = \\exp(\\beta_1) - 1\n\\] This is the proportional change from \\(Y_0\\) to \\(Y_1\\). To get this in percent-form, multiply the right-hand side by 100: \\[\nY_{\\Delta\\%} = (\\exp(\\beta_1) -1)(100)\n\\tag{1}\\] where \\(Y_{\\Delta\\%}\\) is the percent-change from a 1-unit increase in \\(x_1\\).",
+    "crumbs": [
+      "Analysis",
+      "Modeling the Data"
+    ]
+  },
+  {
+    "objectID": "model_data.html#conclusion",
+    "href": "model_data.html#conclusion",
+    "title": "Modeling the Data",
+    "section": "Conclusion",
+    "text": "Conclusion\nThe only variable without 0 in its confidence interval (as seen in Table 3) was econ_region_grouped, and only for the regions Capital, North State, Redwood, and Southern Border when compared against the Bay Area region.\nThis implies there is not enough evidence to suggest that the available Section 8 housing unit rate has a statistically significant effect on the average total jail population rate, controlling for urbanicity. Similarly, there is not enough evidence to suggest that the urbanicity of a county has a statistically significant effect on on the average total jail population rate.\nBecause their intervals do not include zero, we can claim the following with 95% confidence when comparing against a county in the Bay Area, and all else is held constant:\n\nFor counties in the Capital region, the average total jail population rate is between 19.18% to 86.91% higher.\nFor counties in the North State region, the average total jail population rate is between 4.56% to 69.63% higher.\nFor counties in the Redwood region, the average total jail population rate is between 12.86% to 131.38% higher.\nFor counties in the Southern Border region, the average total jail population rate is between 1.68% to 47.95% higher.\n\nContradictory to the research question, the availability of affordable housing is not significantly associated with total jail population rates.",
+    "crumbs": [
+      "Analysis",
+      "Modeling the Data"
+    ]
+  },
+  {
+    "objectID": "homepage.html",
+    "href": "homepage.html",
+    "title": "Overview",
+    "section": "",
+    "text": "The Problem\nIn theory, social welfare programs help mitigate crime and poverty, acting as a socioeconomic insurance against criminal behavior. Assessing affordable housing’s affect on incarcerated population levels could potentially indicate an economic insurance against the costs surrounding jailing, court fees, regular imprisonment costs,\n\n\nThe Question\nDoes the availability of affordable housing affect the average total jail population rate of a county?\n\n\nThe Method\nWith my selected datasets, I will use linear regression to model the rate of available Section 8 housing units (per 100k people) as a predictor for the average total jail population rate (per 100k people).",
+    "crumbs": [
+      "Overview"
+    ]
+  },
+  {
+    "objectID": "ethics_privacy_ai.html",
+    "href": "ethics_privacy_ai.html",
+    "title": "Ethics, Privacy, and AI",
+    "section": "",
+    "text": "Ethics and Privacy\nAbout the datasets:\n\nThey did not include any personal information of individuals, as their variables were aggregate values from the counties.\nThey are publicly available for download, so no scraping was needed to acquire the information.\n\nPossible biases:\n\nHistorical bias from dynamic welfare program standards for enrollment.\nCensus suffers from systemic issues such as gerrymandering to count prison populations in the county population rather than prisoners’ hometowns, missing or ignoring immigrant communities, and historical undercounting of minorities and overcounting of white communities.\n\n\n\nAI Use\nI have not used LLMs in the creation of this project.",
+    "crumbs": [
+      "About",
+      "Ethics, Privacy, and AI Use"
+    ]
+  },
+  {
+    "objectID": "data_management.html",
+    "href": "data_management.html",
+    "title": "Data Management",
+    "section": "",
+    "text": "Code\nlibrary(tidyverse)\nlibrary(usdata)\nlibrary(gt)\nlibrary(gtsummary)\n\n1incarceration &lt;- read_csv(here::here(\"data/incarceration_trends_county.csv\"))\nhud_census_2019 &lt;- read_csv(here::here(\"data/COUNTY_2019_2010census.csv\"))\n2ca_econ_regions &lt;- read_csv(here::here(\"data/ca_econ_regions.csv\"))\n3county_complete &lt;- usdata::county_complete\n\n\n\n1\n\nincarceration and hud_census_2019 were downloaded from their original sources, then they were read in using read_csv().\n\n2\n\nca_econ_regions was originally read in through read_sheet() from the googlesheets4 package. But for this analysis, I used write.csv() to store the data frame in a folder, which is why it is read through read_csv() here.\n\n3\n\ncounty_complete was directly added to the environment through the usdata package.",
+    "crumbs": [
+      "Getting Started",
+      "Data Management"
+    ]
+  },
+  {
+    "objectID": "data_management.html#calculating-total_units",
+    "href": "data_management.html#calculating-total_units",
+    "title": "Data Management",
+    "section": "Calculating total_units",
+    "text": "Calculating total_units\nLet \\(T\\) be the number of total units, \\(P\\) be the percent of units occupied, \\(A\\) be the number of available units, and \\(\\lfloor \\cdot \\rfloor\\) be the floor function, which rounds its input to the nearest integer at or below it:\n\\[\nT = \\bigg{\\lfloor} \\frac{100}{P}A \\bigg{\\rfloor}\n\\tag{1}\\]",
+    "crumbs": [
+      "Getting Started",
+      "Data Management"
+    ]
+  },
+  {
+    "objectID": "data_management.html#calculating-available_unit_rate-and-total_unit_rate",
+    "href": "data_management.html#calculating-available_unit_rate-and-total_unit_rate",
+    "title": "Data Management",
+    "section": "Calculating available_unit_rate and total_unit_rate",
+    "text": "Calculating available_unit_rate and total_unit_rate\nLet \\(A\\) be the number of available Section 8 housing units in a county, \\(T\\) be the number of Total Section 8 housing units in a county, \\(N\\) be the population of the county, and \\(R_A\\) and \\(R_T\\) be the unit rates for units_available and total_units, respectively:\n\\[\nR_A = (100,000) \\frac{A}{N}\n\\tag{2}\\]\n\\[\nR_T = (100,000) \\frac{T}{N}\n\\tag{3}\\]",
+    "crumbs": [
+      "Getting Started",
+      "Data Management"
+    ]
+  },
+  {
+    "objectID": "data_sources.html",
+    "href": "data_sources.html",
+    "title": "Data Sources",
+    "section": "",
+    "text": "I collected my data from the Vera Incarceration and Inequality Public Data dataset (Vera Institute of Justice [Vera], 2025), the U.S. Department of Housing and Urban Development (HUD) Office of Policy Development and Research 2025 picture of subsidized households (Office of Policy Development and Research [HUD], 2026), and the county_complete dataset from the usdata R package (Çetinkaya-Rundel et al., 2024). Additionally, I created a Google Sheets document called “Econ Regions.”\nThe names for the datasets, as they are used in this project, are:",
+    "crumbs": [
+      "Getting Started",
+      "Data Sources"
+    ]
+  },
+  {
+    "objectID": "data_sources.html#econ-regions",
+    "href": "data_sources.html#econ-regions",
+    "title": "Data Sources",
+    "section": "Econ Regions",
+    "text": "Econ Regions\nMy Google Sheets document uses the economic regions classified by California’s Jobs First website (State of California, 2026). The dataset contains county_name and econ_region. It only includes counties in California.\nca_econ_regions has 58 observations and 2 variables.",
+    "crumbs": [
+      "Getting Started",
+      "Data Sources"
+    ]
+  },
+  {
+    "objectID": "data_sources.html#r-package-usdata",
+    "href": "data_sources.html#r-package-usdata",
+    "title": "Data Sources",
+    "section": "R Package: usdata",
+    "text": "R Package: usdata\ncounty_complete is compiled from various federal agencies’ data, including the US Census, the American Community Survey, and data distributed by the Bureau of Labor Statistics.\ncounty_complete has 3142 observations and 188 variables.",
+    "crumbs": [
+      "Getting Started",
+      "Data Sources"
+    ]
+  },
+  {
+    "objectID": "data_sources.html#united-states-department-of-housing-and-urban-development",
+    "href": "data_sources.html#united-states-department-of-housing-and-urban-development",
+    "title": "Data Sources",
+    "section": "United States Department of Housing and Urban Development",
+    "text": "United States Department of Housing and Urban Development\nData on households were sent by agencies and landlords to HUD, and were summarized by HUD. Data on the number of units available and units occupied are from HUD’s own administrative records.\nhud_census_2019 has 53 observations and 70 variables.",
+    "crumbs": [
+      "Getting Started",
+      "Data Sources"
+    ]
+  },
+  {
+    "objectID": "data_sources.html#vera-institute-of-justice",
+    "href": "data_sources.html#vera-institute-of-justice",
+    "title": "Data Sources",
+    "section": "Vera Institute of Justice",
+    "text": "Vera Institute of Justice\nVera sourced the incarceration data from Vera’s existing Incarceration Trends project, demographic data from the U.S. Census American Community Survey (ACS), economic data from the U.S. Census Small Area Income and Poverty Estimates (SAIPE), Census of Business Patterns (CBP), and ACS datasets, and the U.S. Bureau of Labor Statistics Local Area Unemployment Statistics (LAUS) and Alternative Measures of Labor Underutilization for States (STALT) datasets.\nincarceration has 128507 observations and 164 variables.",
+    "crumbs": [
+      "Getting Started",
+      "Data Sources"
+    ]
+  },
+  {
+    "objectID": "explore_data.html",
+    "href": "explore_data.html",
+    "title": "Exploring the Data",
+    "section": "",
+    "text": "Variable Summary\nThe variables this project is interested in are:\n\nlog_total_jail_pop_rate\ntotal_jail_pop_rate\ntotal_unit_rate\navailable_unit_rate\necon_region_grouped\nurbanicity\n\nTable 1 displays the median, mean, and standard deviation of the first 3 variables, and the counts and percentage proportion of the last 2 variables. See Data Management for how these variables were managed for analysis.\n\n\nCode\nafford_grouped_log |&gt;\n  tbl_summary(\n    label = list(\n      log_total_jail_pop_rate = \"Log-Transformed Jail Population (Per 100k)\",\n      total_jail_pop_rate     = \"Total Jail Population (Per 100k)\",\n      total_unit_rate         = \"Total Section 8 Units (Per 100k)\",\n      available_unit_rate     = \"Available Section 8 Units (Per 100k)\",\n      econ_region_grouped     = \"California Economic Regions\",\n      urbanicity              = \"Urbanicity\"\n    ),\n    include = c(log_total_jail_pop_rate, total_jail_pop_rate, total_unit_rate,\n                available_unit_rate, econ_region_grouped, urbanicity),\n    statistic = list(\n      all_continuous() ~ \"{median}, {mean} ({sd})\", # added median and mean for comparison\n      all_categorical() ~ \"{n} ({p}%)\"\n      )\n    ) |&gt;\n  as_gt() |&gt; # makes into gt object compatible with the opt_interactive function\n  opt_interactive(use_compact_mode = TRUE) # allows for tabs in the table\n\n\n\n\nTable 1: Key variables summary\n\n\n\n\n\n\n\n\n\n\n1 Median, Mean (SD); n (%)\n\n\n\n\n\n\n\n\n\n\n\n\nVariable Visualizations\nFigure 1 displays histograms of total_jail_pop_rate (Figure 1 (a)) and log(total_jail_pop_rate) (Figure 1 (b)), where the blue line is the mean, and the red line is the median. The former shows a right-skew, and the latter is more normally distributed.\nHowever, since both plots have higher means than medians, both display at least slight right-skew. For my analysis, I ended up using log(total_jail_pop_rate) as the dependent variable.\nFigure 2 displays histograms of total_unit_rate (Figure 2 (a)) and available_unit_rate (Figure 2 (b)), where the blue line is the mean, and the red line is the median. Both show clear right-skew, as supported by their means being higher than their medians.\nFigure 3 displays the frequency of counties in each of the regions defined by urbanicity. Figure 4 does the same for California’s economic regions, defined by econ_region_grouped. Further information on econ_region_grouped can be found here.\n\nCode\nmean_jail_rate &lt;- mean(afford_grouped_log$total_jail_pop_rate, na.rm = TRUE)\nmed_jail_rate  &lt;- median(afford_grouped_log$total_jail_pop_rate, na.rm = TRUE)\nmean_log_rate  &lt;- mean(afford_grouped_log$log_total_jail_pop_rate, na.rm = TRUE)\nmed_log_rate   &lt;- median(afford_grouped_log$log_total_jail_pop_rate, na.rm = TRUE)\n\nafford_grouped_log |&gt;\n  ggplot(aes(x = total_jail_pop_rate)) +\n  geom_histogram(binwidth = 60) +\n  geom_vline(aes(xintercept = mean_jail_rate), colour = \"darkblue\") +\n  geom_vline(aes(xintercept = med_jail_rate), colour = \"red\") +\n  theme_minimal() +\n  labs(\n    x = NULL,\n    y = \"Frequency\"\n  ) +\n  theme(legend.position=\"none\")\n\nafford_grouped_log |&gt;\n  ggplot(aes(x = log_total_jail_pop_rate)) +\n  geom_histogram(binwidth = 0.15) +\n  geom_vline(aes(xintercept = mean_log_rate), colour = \"darkblue\") +\n  geom_vline(aes(xintercept = med_log_rate), colour = \"red\") +\n  theme_minimal() +\n  labs(\n    x = NULL,\n    y = \"Frequency\"\n  )\n\n\n\n\nFigure 1: Outcome variable histograms\n\n\n\n\n\n\n\n\n\n\n(a) Total jail population rate (per 100k)\n\n\n\n\n\n\n\n\n\n\n\n(b) log-transformed total jail population rate (per 100k)\n\n\n\n\n\n\n\n\n\nCode\nmean_unit_rate        &lt;- mean(afford_grouped_log$total_unit_rate, na.rm = TRUE)\nmed_unit_rate         &lt;- median(afford_grouped_log$total_unit_rate, na.rm = TRUE)\nmean_unit_avail_rate  &lt;- mean(afford_grouped_log$available_unit_rate, na.rm = TRUE)\nmed_unit_avail_rate   &lt;- median(afford_grouped_log$available_unit_rate, na.rm = TRUE)\n\nafford_grouped_log |&gt;\n  ggplot(aes(x = total_unit_rate)) +\n  geom_histogram() +\n  geom_vline(aes(xintercept = mean_unit_rate), colour = \"darkblue\") +\n  geom_vline(aes(xintercept = med_unit_rate), colour = \"red\") +\n  theme_minimal() +\n  labs(\n    x = NULL,\n    y = \"Frequency\"\n  ) +\n  theme(legend.position=\"none\")\n\nafford_grouped_log |&gt;\n  ggplot(aes(x = available_unit_rate)) +\n  geom_histogram() +\n  geom_vline(aes(xintercept = mean_unit_avail_rate), colour = \"darkblue\") +\n  geom_vline(aes(xintercept = med_unit_avail_rate), colour = \"red\") +\n  theme_minimal() +\n  labs(\n    x = NULL,\n    y = \"Frequency\"\n  )\n\n\n\n\nFigure 2: Section 8 unit rates, total and available\n\n\n\n\n\n\n\n\n\n\n(a) Total Section 8 unit rate (per 100k)\n\n\n\n\n\n\n\n\n\n\n\n(b) Available Section 8 unit rate (per 100k)\n\n\n\n\n\n\n\n\n\n\nCode\nafford_grouped_log |&gt;\n  ggplot(aes(x = urbanicity, fill = urbanicity)) +\n  geom_bar() +\n  scale_fill_viridis_d() +\n  theme_minimal() +\n  theme(legend.position = \"none\") +\n  labs(\n    x = \"Urbanicity\",\n    y = \"Frequency\"\n  )\n\n\n\n\n\nFigure 3: County frequency by urbanicity\n\n\n\n\n\n\n\n\n\n\nCode\nafford_grouped_log |&gt;\n  ggplot(aes(\n    y = fct_infreq(econ_region_grouped), # fct_infreq orders by number of observations\n    fill = fct_infreq(econ_region_grouped)\n    )) +\n  geom_bar() +\n  scale_fill_viridis_d() +\n  theme_minimal() +\n  theme(legend.position = \"none\") +\n  labs(\n    y = \"Economic Region\",\n    x = \"Frequency\"\n  )\n\n\n\n\n\nFigure 4: County frequency by economic region",
+    "crumbs": [
+      "Analysis",
+      "Exploring the Data"
+    ]
+  },
+  {
+    "objectID": "limitations.html",
+    "href": "limitations.html",
+    "title": "Limitations",
+    "section": "",
+    "text": "Areas for Improvement\nThere were several limitations regarding population and occupation measurement. Values provided by pct_occupied (HUD, 2026) are whole numbers, and thus likely rounded, meaning some information has been lost. The same holds true for my calculation of total_units, which used a floor function, losing some information.\nThe calculations for the unit rates, both total and available, are valid because they are standard per-capita calculations. However, there will be different results if the results were calculated as being per 100k units versus per 100k people in the county.\nThe small sample size may reduce the reliability of this project, as there is skew in the predictors, namely total_unit_rate and available_unit_rate. Additionally, since both available_unit_rate and log_total_jail_pop_rate are calculated with the county’s population, there may be colinearity between the two, despite there being no significant association in this project. Similarly, urbanicity and econ_region_grouped are both geographic variables, the former being determined by population density.\n\n\nIn the Future\nI suggest incorporating other possibly confounding variables, such as police department funding, median household income, or other socioeconomic indicators. Because the sample size from observing only counties in California is low (\\(N = 52\\)), I would recommend one of two options: assessing this at the city level, or including all counties in the United States.\nFor recommendations in modeling, I would use repeated measures ANOVA in the future, referencing widely distributed federal housing development grants to compare the jail population rates between cities who received funding and those who did not over time. Another option could be some form of time series analysis.\nI suspect that these additions/changes could better model the changes in average total jail population rates by incorporating the disparities in socioeconomic conditions of different regions. Performing time series analysis could also benefit interpretations by considering specific time periods where grants were distributed and implemented. Generally, socioeconomic conditions are at least decent indicators for criminal justice-related studies, so I’m confident that introducing such variables would improve the model.",
+    "crumbs": [
+      "About",
+      "Limitations"
+    ]
+  }
+]

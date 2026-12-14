@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>results – California: Affordability and Incarceration</title>
+<title>Limitations – California: Affordability and Incarceration</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -68,6 +68,35 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -81,7 +110,7 @@ ul.task-list li input[type="checkbox"] {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./explore_data.html">Analysis</a></li><li class="breadcrumb-item"><a href="./results.html">Results and Conclusions</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ethics_privacy_ai.html">About</a></li><li class="breadcrumb-item"><a href="./limitations.html">Limitations</a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -174,12 +203,6 @@ ul.task-list li input[type="checkbox"] {
  <span class="menu-text">Modeling the Data</span></a>
   </div>
 </li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./results.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">Results and Conclusions</span></a>
-  </div>
-</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -199,7 +222,7 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./limitations.html" class="sidebar-item-text sidebar-link">
+  <a href="./limitations.html" class="sidebar-item-text sidebar-link active">
  <span class="menu-text">Limitations</span></a>
   </div>
 </li>
@@ -210,15 +233,22 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#areas-for-improvement" id="toc-areas-for-improvement" class="nav-link active" data-scroll-target="#areas-for-improvement">Areas for Improvement</a></li>
+  <li><a href="#in-the-future" id="toc-in-the-future" class="nav-link" data-scroll-target="#in-the-future">In the Future</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./explore_data.html">Analysis</a></li><li class="breadcrumb-item"><a href="./results.html">Results and Conclusions</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ethics_privacy_ai.html">About</a></li><li class="breadcrumb-item"><a href="./limitations.html">Limitations</a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title">results</h1>
+<h1 class="title">Limitations</h1>
 </div>
 
 
@@ -235,8 +265,20 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<section id="areas-for-improvement" class="level1">
+<h1>Areas for Improvement</h1>
+<p>There were several limitations regarding population and occupation measurement. Values provided by <code>pct_occupied</code> (HUD, 2026) are whole numbers, and thus likely rounded, meaning some information has been lost. The same holds true for my calculation of <code>total_units</code>, which used a floor function, losing some information.</p>
+<p>The calculations for the unit rates, both total and available, are valid because they are standard per-capita calculations. However, there will be different results if the results were calculated as being per 100k units versus per 100k people in the county.</p>
+<p>The small sample size may reduce the reliability of this project, as there is skew in the predictors, namely <code>total_unit_rate</code> and <code>available_unit_rate</code>. Additionally, since both <code>available_unit_rate</code> and <code>log_total_jail_pop_rate</code> are calculated with the county’s population, there may be colinearity between the two, despite there being no significant association in this project. Similarly, <code>urbanicity</code> and <code>econ_region_grouped</code> are both geographic variables, the former being determined by population density.</p>
+</section>
+<section id="in-the-future" class="level1">
+<h1>In the Future</h1>
+<p>I suggest incorporating other possibly confounding variables, such as police department funding, median household income, or other socioeconomic indicators. Because the sample size from observing only counties in California is low (<span class="math inline">\(N = 52\)</span>), I would recommend one of two options: assessing this at the city level, or including all counties in the United States.</p>
+<p>For recommendations in modeling, I would use <a href="https://statistics.laerd.com/statistical-guides/repeated-measures-anova-statistical-guide.php">repeated measures ANOVA</a> in the future, referencing widely distributed federal housing development grants to compare the jail population rates between cities who received funding and those who did not over time. Another option could be some form of time series analysis.</p>
+<p>I suspect that these additions/changes could better model the changes in average total jail population rates by incorporating the disparities in socioeconomic conditions of different regions. Performing time series analysis could also benefit interpretations by considering specific time periods where grants were distributed and implemented. Generally, socioeconomic conditions are at least decent indicators for criminal justice-related studies, so I’m confident that introducing such variables would improve the model.</p>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

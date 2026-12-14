@@ -1,5 +1,20 @@
 ---
-title: "limitations"
+title: "Limitations"
 format: html
 ---
 
+# Areas for Improvement
+
+There were several limitations regarding population and occupation measurement. Values provided by `pct_occupied` (HUD, 2026) are whole numbers, and thus likely rounded, meaning some information has been lost. The same holds true for my calculation of `total_units`, which used a floor function, losing some information. 
+
+The calculations for the unit rates, both total and available, are valid because they are standard per-capita calculations. However, there will be different results if the results were calculated as being per 100k units versus per 100k people in the county.
+
+The small sample size may reduce the reliability of this project, as there is skew in the predictors, namely `total_unit_rate` and `available_unit_rate`. Additionally, since both `available_unit_rate` and `log_total_jail_pop_rate` are calculated with the county's population, there may be colinearity between the two, despite there being no significant association in this project. Similarly, `urbanicity` and `econ_region_grouped` are both geographic variables, the former being determined by population density.
+
+# In the Future
+
+I suggest incorporating other possibly confounding variables, such as police department funding, median household income, or other socioeconomic indicators. Because the sample size from observing only counties in California is low ($N = 52$), I would recommend one of two options: assessing this at the city level, or including all counties in the United States.
+
+For recommendations in modeling, I would use [repeated measures ANOVA](https://statistics.laerd.com/statistical-guides/repeated-measures-anova-statistical-guide.php) in the future, referencing widely distributed federal housing development grants to compare the jail population rates between cities who received funding and those who did not over time. Another option could be some form of time series analysis.
+
+I suspect that these additions/changes could better model the changes in average total jail population rates by incorporating the disparities in socioeconomic conditions of different regions. Performing time series analysis could also benefit interpretations by considering specific time periods where grants were distributed and implemented. Generally, socioeconomic conditions are at least decent indicators for criminal justice-related studies, so I'm confident that introducing such variables would improve the model.

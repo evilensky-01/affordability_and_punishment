@@ -1,5 +1,21 @@
 ---
-title: "ethics_privacy_ai"
+title: "Ethics, Privacy, and AI"
 format: html
 ---
 
+# Ethics and Privacy
+
+About the datasets:
+
+- They did not include any personal information of individuals, as their variables were aggregate values from the counties.
+
+- They are publicly available for download, so no scraping was needed to acquire the information. 
+
+Possible biases:
+
+- Historical bias from dynamic welfare program standards for enrollment.
+- Census suffers from systemic issues such as gerrymandering to count prison populations in the county population rather than prisoners’ hometowns, missing or ignoring immigrant communities, and historical undercounting of minorities and overcounting of white communities.
+
+# AI Use
+
+I have not used LLMs in the creation of this project.
