@@ -28,8 +28,6 @@ website:
             href: explore_data.qmd
           - text: Modeling the Data
             href: model_data.qmd
-          - text: Results and Conclusions
-            href: results.qmd
       - section: "About"
         contents: 
           - text: Ethics, Privacy, and AI Use
