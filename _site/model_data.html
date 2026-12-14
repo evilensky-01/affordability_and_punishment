@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>model_data – California: Affordability and Incarceration</title>
+<title>Modeling the Data – California: Affordability and Incarceration</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -19,6 +19,40 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -67,7 +101,50 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="site_libs/core-js-2.5.3/shim.min.js"></script>
 
+<script src="site_libs/react-18.2.0/react.min.js"></script>
+
+<script src="site_libs/react-18.2.0/react-dom.min.js"></script>
+
+<script src="site_libs/reactwidget-2.0.0/react-tools.js"></script>
+
+<script src="site_libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+
+<link href="site_libs/reactable-0.4.5/reactable.css" rel="stylesheet">
+
+<script src="site_libs/reactable-binding-0.4.5/reactable.js"></script>
+
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -174,12 +251,6 @@ ul.task-list li input[type="checkbox"] {
  <span class="menu-text">Modeling the Data</span></a>
   </div>
 </li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./results.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Results and Conclusions</span></a>
-  </div>
-</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -210,15 +281,31 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#tidy-model-linear-regression" id="toc-tidy-model-linear-regression" class="nav-link active" data-scroll-target="#tidy-model-linear-regression">Tidy Model: Linear Regression</a>
+  <ul class="collapse">
+  <li><a href="#linear-models" id="toc-linear-models" class="nav-link" data-scroll-target="#linear-models">Linear Models</a></li>
+  <li><a href="#model-selection" id="toc-model-selection" class="nav-link" data-scroll-target="#model-selection">Model Selection</a></li>
+  </ul></li>
+  <li><a href="#bootstrapping" id="toc-bootstrapping" class="nav-link" data-scroll-target="#bootstrapping">Bootstrapping</a></li>
+  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a>
+  <ul class="collapse">
+  <li><a href="#log-linear-model-explanation" id="toc-log-linear-model-explanation" class="nav-link" data-scroll-target="#log-linear-model-explanation">Log-Linear Model Explanation</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  </ul></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
 
 <header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./explore_data.html">Analysis</a></li><li class="breadcrumb-item"><a href="./model_data.html">Modeling the Data</a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title">model_data</h1>
+<h1 class="title">Modeling the Data</h1>
 </div>
 
 
@@ -235,8 +322,1588 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<section id="tidy-model-linear-regression" class="level1">
+<h1>Tidy Model: Linear Regression</h1>
+<p>The final models for this project, based on the visualizations from <a href="./explore_data.html">Exploring the Data</a>, used these variables:</p>
+<ul>
+<li><code>log_total_jail_pop_rate</code></li>
+<li><code>total_jail_pop_rate</code></li>
+<li><code>available_unit_rate</code></li>
+<li><code>urbanicity</code></li>
+<li><code>econ_region_grouped</code></li>
+</ul>
+<p>Information on these variables can be found in <a href="./data_management.html">Data Management</a>.</p>
+<p><code>total_jail_pop_rate</code> and <code>log_total_jail_pop_rate</code> are both outcome variables that we will see in <a href="#linear-models">Linear Models</a>. For both, the baseline is a rural county in the Bay Area.</p>
+<section id="linear-models" class="level2">
+<h2 class="anchored" data-anchor-id="linear-models">Linear Models</h2>
+<p><a href="#tbl-linear-model" class="quarto-xref">Table&nbsp;1</a> shows the tidy model coefficient estimates for the non-log-transformed model (uses <code>total_jail_pop_rate</code>), and <a href="#tbl-log-linear-model" class="quarto-xref">Table&nbsp;2</a> shows the tidy model coefficient estimates for the log-transformed model (uses <code>log_total_jail_pop_rate</code>). <a href="#fig-model-resid" class="quarto-xref">Figure&nbsp;1</a> displays the residual plots for the first model (<a href="#fig-model-resid-1" class="quarto-xref">Figure&nbsp;1 (a)</a>) and the log model (<a href="#fig-model-resid-2" class="quarto-xref">Figure&nbsp;1 (b)</a>).</p>
+<div class="cell" data-tbl-cap-location="top">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>project_fit <span class="ot">&lt;-</span> <span class="fu">linear_reg</span>() <span class="sc">|&gt;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">set_engine</span>(<span class="st">"lm"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">fit</span>(</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>      total_jail_pop_rate <span class="sc">~</span> available_unit_rate <span class="sc">*</span> urbanicity <span class="sc">+</span> econ_region_grouped,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>      <span class="at">data =</span> afford_grouped_log</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>      )</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>project_fit <span class="sc">|&gt;</span> </span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_regression</span>(</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">intercept =</span> <span class="cn">TRUE</span>, <span class="co"># includes intercept</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">estimate_fun =</span> <span class="fu">label_style_sigfig</span>(<span class="at">digits =</span> <span class="dv">4</span>), <span class="co"># rounds the coefficient digits to 4 decimals</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">conf.int =</span> <span class="cn">FALSE</span> <span class="co"># removes confidence interval. It will be shown in bootstrapping.</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">|&gt;</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as_gt</span>() <span class="sc">|&gt;</span> <span class="co"># makes into gt object compatible with the opt_interactive function</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">opt_interactive</span>(<span class="at">use_compact_mode =</span> <span class="cn">TRUE</span>) <span class="co"># allows for tabs in the table</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="tbl-linear-model" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-tbl-cap-location="top">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-linear-model-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Model coefficient estimates (no log)
+</figcaption>
+<div aria-describedby="tbl-linear-model-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div id="ymfplnmemu" class=".gt_table" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#ymfplnmemu table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#ymfplnmemu thead, #ymfplnmemu tbody, #ymfplnmemu tfoot, #ymfplnmemu tr, #ymfplnmemu td, #ymfplnmemu th {
+  border-style: none;
+}
+
+#ymfplnmemu p {
+  margin: 0;
+  padding: 0;
+}
+
+#ymfplnmemu .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#ymfplnmemu .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#ymfplnmemu .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#ymfplnmemu .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#ymfplnmemu .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#ymfplnmemu .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#ymfplnmemu .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#ymfplnmemu .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#ymfplnmemu .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#ymfplnmemu .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#ymfplnmemu .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#ymfplnmemu .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#ymfplnmemu .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#ymfplnmemu .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#ymfplnmemu .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#ymfplnmemu .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#ymfplnmemu .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#ymfplnmemu .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#ymfplnmemu .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#ymfplnmemu .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#ymfplnmemu .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#ymfplnmemu .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#ymfplnmemu .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#ymfplnmemu .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#ymfplnmemu .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#ymfplnmemu .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#ymfplnmemu .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#ymfplnmemu .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#ymfplnmemu .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#ymfplnmemu .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#ymfplnmemu .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#ymfplnmemu .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#ymfplnmemu .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#ymfplnmemu .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#ymfplnmemu .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#ymfplnmemu .gt_left {
+  text-align: left;
+}
+
+#ymfplnmemu .gt_center {
+  text-align: center;
+}
+
+#ymfplnmemu .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#ymfplnmemu .gt_font_normal {
+  font-weight: normal;
+}
+
+#ymfplnmemu .gt_font_bold {
+  font-weight: bold;
+}
+
+#ymfplnmemu .gt_font_italic {
+  font-style: italic;
+}
+
+#ymfplnmemu .gt_super {
+  font-size: 65%;
+}
+
+#ymfplnmemu .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#ymfplnmemu .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#ymfplnmemu .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#ymfplnmemu .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#ymfplnmemu .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#ymfplnmemu .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#ymfplnmemu .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#ymfplnmemu .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#ymfplnmemu div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+<div id="ymfplnmemu" class="reactable html-widget" style="width:auto;height:auto;"></div>
+<script type="application/json" data-for="ymfplnmemu">{"x":{"tag":{"name":"Reactable","attribs":{"data":{"label":["(Intercept)","available_unit_rate","urbanicity","rural","small/mid","suburban","urban","econ_region_grouped","Bay Area","Capital","Central Coast","Central San Joaquin","Inland SoCal","North State","Northern San Joaquin","Redwood","Sierra","Single Counties","Southern Border","available_unit_rate * urbanicity","available_unit_rate * small/mid","available_unit_rate * suburban","available_unit_rate * urban"],"estimate":[303.364604987171,0.191843082133996,"NA","NA",-74.9696053530571,2.71627616272184,-99.2538224674087,"NA","NA",129.159310672359,3.31868498672756,225.349764245082,101.635136990682,105.580335677994,35.7838749504895,167.970527024077,83.5452679284707,52.9235439588953,55.6496560621103,"NA",0.135791664298006,-0.824115915885322,-0.184072069266052],"p.value":[0.00064100495173248,0.0615570236733126,"NA","NA",0.368651188805031,0.981717314541446,0.315608573650576,"NA","NA",0.00944995044734489,0.951667298094716,0.00072046804650882,0.192294295073876,0.112144701059964,0.589498007728935,0.0536490207786089,0.330696493083958,0.417101898389179,0.444008496360183,"NA",0.504213962066611,0.105342229680632,0.306579187628069]},"columns":[{"id":"label","name":"<span data-qmd-base64=\"KipDaGFyYWN0ZXJpc3RpYyoq\"><span class='gt_from_md'><strong>Characteristic<\/strong><\/span><\/span>","type":"character","na":"NA","minWidth":125,"style":"function(rowInfo, colInfo) {\nconst rowIndex = rowInfo.index + 1\n}","cell":["(Intercept)","available_unit_rate","urbanicity","    rural","    small/mid","    suburban","    urban","econ_region_grouped","    Bay Area","    Capital","    Central Coast","    Central San Joaquin","    Inland SoCal","    North State","    Northern San Joaquin","    Redwood","    Sierra","    Single Counties","    Southern Border","available_unit_rate * urbanicity","    available_unit_rate * small/mid","    available_unit_rate * suburban","    available_unit_rate * urban"],"html":true,"align":"left"},{"id":"estimate","name":"<span data-qmd-base64=\"KipCZXRhKio=\"><span class='gt_from_md'><strong>Beta<\/strong><\/span><\/span>","type":"numeric","na":"NA","minWidth":125,"style":"function(rowInfo, colInfo) {\nconst rowIndex = rowInfo.index + 1\n}","cell":["303.4","0.1918","<br />","—","-74.97","2.716","-99.25","<br />","—","129.2","3.319","225.3","101.6","105.6","35.78","168.0","83.55","52.92","55.65","<br />","0.1358","-0.8241","-0.1841"],"html":true,"align":"center"},{"id":"p.value","name":"<span data-qmd-base64=\"KipwLXZhbHVlKio=\"><span class='gt_from_md'><strong>p-value<\/strong><\/span><\/span>","type":"numeric","na":"NA","minWidth":125,"style":"function(rowInfo, colInfo) {\nconst rowIndex = rowInfo.index + 1\n}","cell":["<0.001","0.062","<br />","<br />","0.4",">0.9","0.3","<br />","<br />","0.009",">0.9","<0.001","0.2","0.11","0.6","0.054","0.3","0.4","0.4","<br />","0.5","0.11","0.3"],"html":true,"align":"center"}],"defaultPageSize":10,"showPageSizeOptions":false,"pageSizeOptions":[10,25,50,100],"paginationType":"numbers","showPagination":true,"showPageInfo":true,"minRows":1,"compact":true,"height":"auto","theme":{"color":"#333333","backgroundColor":"#FFFFFF","stripedColor":"rgba(128,128,128,0.05)","style":{"font-family":"system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif","fontSize":"16px"},"tableStyle":{"borderTopStyle":"solid","borderTopWidth":"2px","borderTopColor":"#D3D3D3"},"headerStyle":{"fontWeight":"normal","backgroundColor":"transparent","borderBottomStyle":"solid","borderBottomWidth":"2px","borderBottomColor":"#D3D3D3"},"groupHeaderStyle":{"fontWeight":"normal","backgroundColor":"transparent","borderBottomStyle":"solid","borderBottomWidth":"2px","borderBottomColor":"#D3D3D3"},"cellStyle":{"fontWeight":"normal"}},"elementId":"ymfplnmemu","dataKey":"5c25e445b299cfc596ff5bf6e9249900"},"children":[]},"class":"reactR_markup"},"evals":["tag.attribs.columns.0.style","tag.attribs.columns.1.style","tag.attribs.columns.2.style"],"jsHooks":[]}</script>
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="cell" data-tbl-cap-location="top">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>project_log_fit <span class="ot">&lt;-</span> <span class="fu">linear_reg</span>() <span class="sc">|&gt;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">set_engine</span>(<span class="st">"lm"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">fit</span>(</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>      log_total_jail_pop_rate <span class="sc">~</span> available_unit_rate <span class="sc">*</span> urbanicity <span class="sc">+</span> econ_region_grouped,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>      <span class="at">data =</span> afford_grouped_log</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>      )</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>project_log_fit <span class="sc">|&gt;</span> </span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_regression</span>(</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">intercept =</span> <span class="cn">TRUE</span>, <span class="co"># includes intercept</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">estimate_fun =</span> <span class="fu">label_style_sigfig</span>(<span class="at">digits =</span> <span class="dv">4</span>), <span class="co"># rounds the coefficient digits to 4 decimals</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">conf.int =</span> <span class="cn">FALSE</span> <span class="co"># removes confidence interval. It will be shown in bootstrapping.</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">|&gt;</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as_gt</span>() <span class="sc">|&gt;</span> <span class="co"># makes into gt object compatible with the opt_interactive function</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">opt_interactive</span>(<span class="at">use_compact_mode =</span> <span class="cn">TRUE</span>) <span class="co"># allows for tabs in the table</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="tbl-log-linear-model" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-tbl-cap-location="top">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-log-linear-model-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: log Model coefficient estimates
+</figcaption>
+<div aria-describedby="tbl-log-linear-model-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div id="sbifnxbizo" class=".gt_table" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#sbifnxbizo table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#sbifnxbizo thead, #sbifnxbizo tbody, #sbifnxbizo tfoot, #sbifnxbizo tr, #sbifnxbizo td, #sbifnxbizo th {
+  border-style: none;
+}
+
+#sbifnxbizo p {
+  margin: 0;
+  padding: 0;
+}
+
+#sbifnxbizo .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#sbifnxbizo .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#sbifnxbizo .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#sbifnxbizo .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#sbifnxbizo .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#sbifnxbizo .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#sbifnxbizo .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#sbifnxbizo .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#sbifnxbizo .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#sbifnxbizo .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#sbifnxbizo .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#sbifnxbizo .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#sbifnxbizo .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#sbifnxbizo .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#sbifnxbizo .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#sbifnxbizo .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#sbifnxbizo .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#sbifnxbizo .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#sbifnxbizo .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#sbifnxbizo .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#sbifnxbizo .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#sbifnxbizo .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#sbifnxbizo .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#sbifnxbizo .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#sbifnxbizo .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#sbifnxbizo .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#sbifnxbizo .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#sbifnxbizo .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#sbifnxbizo .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#sbifnxbizo .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#sbifnxbizo .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#sbifnxbizo .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#sbifnxbizo .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#sbifnxbizo .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#sbifnxbizo .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#sbifnxbizo .gt_left {
+  text-align: left;
+}
+
+#sbifnxbizo .gt_center {
+  text-align: center;
+}
+
+#sbifnxbizo .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#sbifnxbizo .gt_font_normal {
+  font-weight: normal;
+}
+
+#sbifnxbizo .gt_font_bold {
+  font-weight: bold;
+}
+
+#sbifnxbizo .gt_font_italic {
+  font-style: italic;
+}
+
+#sbifnxbizo .gt_super {
+  font-size: 65%;
+}
+
+#sbifnxbizo .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#sbifnxbizo .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#sbifnxbizo .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#sbifnxbizo .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#sbifnxbizo .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#sbifnxbizo .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#sbifnxbizo .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#sbifnxbizo .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#sbifnxbizo div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+<div id="sbifnxbizo" class="reactable html-widget" style="width:auto;height:auto;"></div>
+<script type="application/json" data-for="sbifnxbizo">{"x":{"tag":{"name":"Reactable","attribs":{"data":{"label":["(Intercept)","available_unit_rate","urbanicity","rural","small/mid","suburban","urban","econ_region_grouped","Bay Area","Capital","Central Coast","Central San Joaquin","Inland SoCal","North State","Northern San Joaquin","Redwood","Sierra","Single Counties","Southern Border","available_unit_rate * urbanicity","available_unit_rate * small/mid","available_unit_rate * suburban","available_unit_rate * urban"],"estimate":[5.72174885640041,0.000246290578871786,"NA","NA",-0.166078824870991,0.0591924387776961,-0.325149734745304,"NA","NA",0.403856353741155,0.0224934781697422,0.596103304905711,0.323657053044787,0.331278867864194,0.128049139101054,0.470182732747178,0.25965244020007,0.167714178215207,0.206827339907722,"NA",0.000220995648385786,-0.00292592126623607,-0.000319765981730016],"p.value":[2.43726212358289e-26,0.291335844971526,"NA","NA",0.389528983626621,0.829315203363196,0.158747883665852,"NA","NA",0.000727071375084457,0.859213250961811,0.000158496753952355,0.0761283957375383,0.0339508976764283,0.405798956080076,0.0211891156348047,0.194183569516586,0.268807647118966,0.222368861415781,"NA",0.638229375487014,0.0154132353498214,0.44152842810377]},"columns":[{"id":"label","name":"<span data-qmd-base64=\"KipDaGFyYWN0ZXJpc3RpYyoq\"><span class='gt_from_md'><strong>Characteristic<\/strong><\/span><\/span>","type":"character","na":"NA","minWidth":125,"style":"function(rowInfo, colInfo) {\nconst rowIndex = rowInfo.index + 1\n}","cell":["(Intercept)","available_unit_rate","urbanicity","    rural","    small/mid","    suburban","    urban","econ_region_grouped","    Bay Area","    Capital","    Central Coast","    Central San Joaquin","    Inland SoCal","    North State","    Northern San Joaquin","    Redwood","    Sierra","    Single Counties","    Southern Border","available_unit_rate * urbanicity","    available_unit_rate * small/mid","    available_unit_rate * suburban","    available_unit_rate * urban"],"html":true,"align":"left"},{"id":"estimate","name":"<span data-qmd-base64=\"KipCZXRhKio=\"><span class='gt_from_md'><strong>Beta<\/strong><\/span><\/span>","type":"numeric","na":"NA","minWidth":125,"style":"function(rowInfo, colInfo) {\nconst rowIndex = rowInfo.index + 1\n}","cell":["5.722","0.0002","<br />","—","-0.1661","0.0592","-0.3251","<br />","—","0.4039","0.0225","0.5961","0.3237","0.3313","0.1280","0.4702","0.2597","0.1677","0.2068","<br />","0.0002","-0.0029","-0.0003"],"html":true,"align":"center"},{"id":"p.value","name":"<span data-qmd-base64=\"KipwLXZhbHVlKio=\"><span class='gt_from_md'><strong>p-value<\/strong><\/span><\/span>","type":"numeric","na":"NA","minWidth":125,"style":"function(rowInfo, colInfo) {\nconst rowIndex = rowInfo.index + 1\n}","cell":["<0.001","0.3","<br />","<br />","0.4","0.8","0.2","<br />","<br />","<0.001","0.9","<0.001","0.076","0.034","0.4","0.021","0.2","0.3","0.2","<br />","0.6","0.015","0.4"],"html":true,"align":"center"}],"defaultPageSize":10,"showPageSizeOptions":false,"pageSizeOptions":[10,25,50,100],"paginationType":"numbers","showPagination":true,"showPageInfo":true,"minRows":1,"compact":true,"height":"auto","theme":{"color":"#333333","backgroundColor":"#FFFFFF","stripedColor":"rgba(128,128,128,0.05)","style":{"font-family":"system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif","fontSize":"16px"},"tableStyle":{"borderTopStyle":"solid","borderTopWidth":"2px","borderTopColor":"#D3D3D3"},"headerStyle":{"fontWeight":"normal","backgroundColor":"transparent","borderBottomStyle":"solid","borderBottomWidth":"2px","borderBottomColor":"#D3D3D3"},"groupHeaderStyle":{"fontWeight":"normal","backgroundColor":"transparent","borderBottomStyle":"solid","borderBottomWidth":"2px","borderBottomColor":"#D3D3D3"},"cellStyle":{"fontWeight":"normal"}},"elementId":"sbifnxbizo","dataKey":"a8ba6488b8d3c26e4323901d99679c12"},"children":[]},"class":"reactR_markup"},"evals":["tag.attribs.columns.0.style","tag.attribs.columns.1.style","tag.attribs.columns.2.style"],"jsHooks":[]}</script>
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+</section>
+<section id="model-selection" class="level2">
+<h2 class="anchored" data-anchor-id="model-selection">Model Selection</h2>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>project_fit_aug <span class="ot">&lt;-</span> <span class="fu">augment</span>(project_fit<span class="sc">$</span>fit)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(project_fit_aug, <span class="at">mapping =</span> <span class="fu">aes</span>(<span class="at">x =</span> .fitted, <span class="at">y =</span> .resid)) <span class="sc">+</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">"black"</span>, <span class="at">lty =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Predicted jail population rate"</span>, </span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Residuals"</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>project_log_fit_aug <span class="ot">&lt;-</span> <span class="fu">augment</span>(project_log_fit<span class="sc">$</span>fit)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(project_log_fit_aug, <span class="at">mapping =</span> <span class="fu">aes</span>(<span class="at">x =</span> .fitted, <span class="at">y =</span> .resid)) <span class="sc">+</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">"black"</span>, <span class="at">lty =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Predicted log(jail population rate)"</span>, </span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Residuals"</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="fig-model-resid" class="quarto-layout-panel">
+<figure class="quarto-float quarto-float-fig figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-fig" id="fig-model-resid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Residual plots
+</figcaption>
+<div aria-describedby="fig-model-resid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="quarto-layout-row">
+<div class="cell-output-display quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-model-resid" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-model-resid-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-model-resid-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="model_data_files/figure-html/fig-model-resid-1.png" class="img-fluid figure-img" data-ref-parent="fig-model-resid" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-model-resid-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(a) Residuals for predicted jail population rate
+</figcaption>
+</figure>
+</div>
+</div>
+<div class="cell-output-display quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-model-resid" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-model-resid-2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-model-resid-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="model_data_files/figure-html/fig-model-resid-2.png" class="img-fluid figure-img" data-ref-parent="fig-model-resid" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-model-resid-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(b) Residuals for predicted log-transformed jail population rate
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</figure>
+</div>
+<p>Both models exhibit non-constant variance, as seen in <a href="#fig-model-resid" class="quarto-xref">Figure&nbsp;1</a>, but the non-transformed model has <span class="math inline">\(R^2_{\text{adj}}\)</span> = 0.6050122, and the log-transformed model has <span class="math inline">\(R^2_{\text{adj}}\)</span> = 0.6918602. Given that <span class="math inline">\(R^2_{\text{adj}}\)</span> is higher for the log-linear model, I went forward with that model in bootstrapping.</p>
+</section>
+</section>
+<section id="bootstrapping" class="level1">
+<h1>Bootstrapping</h1>
+<p><a href="#tbl-bootstrap" class="quarto-xref">Table&nbsp;3</a> shows the percent change results from my bootstrapped 95% confidence intervals. Percent changes were calculated with <a href="#eq-percent-change" class="quarto-xref">Equation&nbsp;1</a>. Bootstrapping was done with <code>set.seed(385)</code>.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">385</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>analysis_boots <span class="ot">&lt;-</span> afford_grouped_log <span class="sc">|&gt;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">specify</span>(log_total_jail_pop_rate <span class="sc">~</span> available_unit_rate <span class="sc">*</span> urbanicity <span class="sc">+</span> econ_region_grouped) <span class="sc">|&gt;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">generate</span>(<span class="at">reps =</span> <span class="dv">1000</span>, <span class="at">type =</span> <span class="st">"bootstrap"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>()</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>observed_fit <span class="ot">&lt;-</span> afford_grouped_log <span class="sc">|&gt;</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">specify</span>(log_total_jail_pop_rate <span class="sc">~</span> available_unit_rate <span class="sc">*</span> urbanicity <span class="sc">+</span> econ_region_grouped) <span class="sc">|&gt;</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>()</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>boots_ci <span class="ot">&lt;-</span> <span class="fu">get_confidence_interval</span>(</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  analysis_boots,</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">point_estimate =</span> observed_fit,</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">level =</span> <span class="fl">0.95</span>,</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">type =</span> <span class="st">"percentile"</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>boots_ci <span class="sc">|&gt;</span> </span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(term <span class="sc">!=</span> <span class="st">"intercept"</span>) <span class="sc">|&gt;</span> <span class="co"># removes intercept row because it's interpretation is nonsensical</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>( <span class="co"># calculates the percent change, rounded to the nearest 2 decimal places</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">lower_ci =</span> <span class="fu">round</span>((<span class="fu">exp</span>(lower_ci) <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">2</span>),</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">upper_ci =</span> <span class="fu">round</span>((<span class="fu">exp</span>(upper_ci) <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">2</span>)</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">gt</span>() <span class="sc">|&gt;</span> </span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">opt_interactive</span>(<span class="at">use_compact_mode =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span> <span class="co"># allows for tabs in the table</span></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cols_label</span>(</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">term     =</span> <span class="st">"Coefficient Variable Name"</span>,</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">lower_ci =</span> <span class="st">"Low CI"</span>,</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">upper_ci =</span> <span class="st">"High CI"</span></span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="tbl-bootstrap" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bootstrap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Percent change bootstrapped 95% confidence intervals
+</figcaption>
+<div aria-describedby="tbl-bootstrap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div id="iaptpivmvs" class=".gt_table" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#iaptpivmvs table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#iaptpivmvs thead, #iaptpivmvs tbody, #iaptpivmvs tfoot, #iaptpivmvs tr, #iaptpivmvs td, #iaptpivmvs th {
+  border-style: none;
+}
+
+#iaptpivmvs p {
+  margin: 0;
+  padding: 0;
+}
+
+#iaptpivmvs .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#iaptpivmvs .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#iaptpivmvs .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#iaptpivmvs .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#iaptpivmvs .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#iaptpivmvs .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#iaptpivmvs .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#iaptpivmvs .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#iaptpivmvs .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#iaptpivmvs .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#iaptpivmvs .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#iaptpivmvs .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#iaptpivmvs .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#iaptpivmvs .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#iaptpivmvs .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#iaptpivmvs .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#iaptpivmvs .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#iaptpivmvs .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#iaptpivmvs .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#iaptpivmvs .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#iaptpivmvs .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#iaptpivmvs .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#iaptpivmvs .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#iaptpivmvs .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#iaptpivmvs .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#iaptpivmvs .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#iaptpivmvs .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#iaptpivmvs .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#iaptpivmvs .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#iaptpivmvs .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#iaptpivmvs .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#iaptpivmvs .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#iaptpivmvs .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#iaptpivmvs .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#iaptpivmvs .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#iaptpivmvs .gt_left {
+  text-align: left;
+}
+
+#iaptpivmvs .gt_center {
+  text-align: center;
+}
+
+#iaptpivmvs .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#iaptpivmvs .gt_font_normal {
+  font-weight: normal;
+}
+
+#iaptpivmvs .gt_font_bold {
+  font-weight: bold;
+}
+
+#iaptpivmvs .gt_font_italic {
+  font-style: italic;
+}
+
+#iaptpivmvs .gt_super {
+  font-size: 65%;
+}
+
+#iaptpivmvs .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#iaptpivmvs .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#iaptpivmvs .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#iaptpivmvs .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#iaptpivmvs .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#iaptpivmvs .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#iaptpivmvs .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#iaptpivmvs .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#iaptpivmvs div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+<div id="iaptpivmvs" class="reactable html-widget" style="width:auto;height:auto;"></div>
+<script type="application/json" data-for="iaptpivmvs">{"x":{"tag":{"name":"Reactable","attribs":{"data":{"term":["available_unit_rate","available_unit_rate:urbanicitysmall/mid","available_unit_rate:urbanicitysuburban","available_unit_rate:urbanicityurban","econ_region_groupedCapital","econ_region_groupedCentral Coast","econ_region_groupedCentral San Joaquin","econ_region_groupedInland SoCal","econ_region_groupedNorth State","econ_region_groupedNorthern San Joaquin","econ_region_groupedRedwood","econ_region_groupedSierra","econ_region_groupedSingle Counties","econ_region_groupedSouthern Border","urbanicitysmall/mid","urbanicitysuburban","urbanicityurban"],"lower_ci":[-0.13,-0.13,-0.54,-0.19,19.18,-18.59,49.51,-15.39,4.56,-8.01,12.86,-18.2,-7.42,1.68,-55.8,-55.96,-73.19],"upper_ci":[0.07,0.22,0.04,0.31,86.91,33.04,123.64,114.48,69.63,42.54,131.38,82.95,47.48,47.95,27.04,98.7,32.94]},"columns":[{"id":"term","name":"Coefficient Variable Name","type":"character","na":"NA","minWidth":125,"style":"function(rowInfo, colInfo) {\nconst rowIndex = rowInfo.index + 1\n}","html":true,"align":"left"},{"id":"lower_ci","name":"Low CI","type":"numeric","na":"NA","minWidth":125,"style":"function(rowInfo, colInfo) {\nconst rowIndex = rowInfo.index + 1\n}","html":true,"align":"right"},{"id":"upper_ci","name":"High CI","type":"numeric","na":"NA","minWidth":125,"style":"function(rowInfo, colInfo) {\nconst rowIndex = rowInfo.index + 1\n}","html":true,"align":"right"}],"defaultPageSize":10,"showPageSizeOptions":false,"pageSizeOptions":[10,25,50,100],"paginationType":"numbers","showPagination":true,"showPageInfo":true,"minRows":1,"compact":true,"height":"auto","theme":{"color":"#333333","backgroundColor":"#FFFFFF","stripedColor":"rgba(128,128,128,0.05)","style":{"font-family":"system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif","fontSize":"16px"},"tableStyle":{"borderTopStyle":"solid","borderTopWidth":"2px","borderTopColor":"#D3D3D3"},"headerStyle":{"fontWeight":"normal","backgroundColor":"transparent","borderBottomStyle":"solid","borderBottomWidth":"2px","borderBottomColor":"#D3D3D3"},"groupHeaderStyle":{"fontWeight":"normal","backgroundColor":"transparent","borderBottomStyle":"solid","borderBottomWidth":"2px","borderBottomColor":"#D3D3D3"},"cellStyle":{"fontWeight":"normal"}},"elementId":"iaptpivmvs","dataKey":"5bcc9314d5edd699f405f98e798cbaf4"},"children":[]},"class":"reactR_markup"},"evals":["tag.attribs.columns.0.style","tag.attribs.columns.1.style","tag.attribs.columns.2.style"],"jsHooks":[]}</script>
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+</section>
+<section id="results" class="level1">
+<h1>Results</h1>
+<p>The intercept for our baseline, a rural county in the Bay Area, is 5.722, or an average total jail population rate of 305.52 (<span class="math inline">\(e^{5.722} \approx 305.52\)</span>). Although <a href="#tbl-log-linear-model" class="quarto-xref">Table&nbsp;2</a> provides p-values, <a href="#tbl-bootstrap" class="quarto-xref">Table&nbsp;3</a> clarifies which of these variables produce a statistically significant effect.</p>
+<section id="log-linear-model-explanation" class="level2">
+<h2 class="anchored" data-anchor-id="log-linear-model-explanation">Log-Linear Model Explanation</h2>
+<p>Let <span class="math inline">\(\log(Y_0) = \beta_0 + \beta_1 x_1\)</span> and <span class="math inline">\(\log(Y_1) = \beta_0 + \beta_1 (x_1 + 1)\)</span>. To measure the difference in effect for <span class="math inline">\(Y_1\)</span>, start with <span class="math display">\[
+\log(Y_1) - \log(Y_0) = \beta_0 + \beta_1 (x_1 + 1) - (\beta_0 + \beta_1 x_1) = \beta_1
+\]</span> With log rules, we can get <span class="math display">\[
+\log(Y_1) - \log(Y_0) = \log \bigg( \frac{Y_1}{Y_0} \bigg) = \beta_1
+\]</span> After exponentiating, <span class="math display">\[
+\frac{Y_1}{Y_0} = \exp(\beta_1)
+\]</span> Subtracting 1, we can get <span class="math display">\[
+\frac{Y_1}{Y_0} - 1 = \frac{Y_1 - Y_0}{Y_0} = \exp(\beta_1) - 1
+\]</span> This is the proportional change from <span class="math inline">\(Y_0\)</span> to <span class="math inline">\(Y_1\)</span>. To get this in percent-form, multiply the right-hand side by 100: <span id="eq-percent-change"><span class="math display">\[
+Y_{\Delta\%} = (\exp(\beta_1) -1)(100)
+\tag{1}\]</span></span> where <span class="math inline">\(Y_{\Delta\%}\)</span> is the percent-change from a 1-unit increase in <span class="math inline">\(x_1\)</span>.</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>The only variable without 0 in its confidence interval (as seen in <a href="#tbl-bootstrap" class="quarto-xref">Table&nbsp;3</a>) was <code>econ_region_grouped</code>, and only for the regions Capital, North State, Redwood, and Southern Border when compared against the Bay Area region.</p>
+<p>This implies there is not enough evidence to suggest that the available Section 8 housing unit rate has a statistically significant effect on the average total jail population rate, controlling for urbanicity. Similarly, there is not enough evidence to suggest that the urbanicity of a county has a statistically significant effect on on the average total jail population rate.</p>
+<p>Because their intervals do not include zero, we can claim the following with 95% confidence when comparing against a county in the Bay Area, and all else is held constant:</p>
+<ol type="1">
+<li><p>For counties in the Capital region, the average total jail population rate is between 19.18% to 86.91% higher.</p></li>
+<li><p>For counties in the North State region, the average total jail population rate is between 4.56% to 69.63% higher.</p></li>
+<li><p>For counties in the Redwood region, the average total jail population rate is between 12.86% to 131.38% higher.</p></li>
+<li><p>For counties in the Southern Border region, the average total jail population rate is between 1.68% to 47.95% higher.</p></li>
+</ol>
+<p>Contradictory to the research question, the availability of affordable housing is not significantly associated with total jail population rates.</p>
 
 
+</section>
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

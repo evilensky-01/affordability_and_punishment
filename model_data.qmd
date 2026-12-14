@@ -1,5 +1,256 @@
 ---
-title: "model_data"
+title: "Modeling the Data"
 format: html
 ---
 
+```{r}
+#| label: read-data
+#| echo: false
+
+library(tidyverse)
+library(tidymodels)
+library(usdata)
+library(gt)
+library(gtsummary)
+
+incarceration <- read_csv(here::here("data/incarceration_trends_county.csv"))
+hud_census_2019 <- read_csv(here::here("data/COUNTY_2019_2010census.csv"))
+ca_econ_regions <- read_csv(here::here("data/ca_econ_regions.csv"))
+county_complete <- usdata::county_complete
+
+incarceration_managed <- incarceration |>
+  filter(year == 2019, state_abbr == "CA") |>
+  select(county_name, total_jail_pop_rate, urbanicity) |>
+  mutate(
+    urbanicity = factor(urbanicity,
+                        levels = c("rural", "small/mid", "suburban", "urban"),
+                        ordered = FALSE)
+  )
+
+hud_managed <- hud_census_2019 |>
+  select(Name, `Subsidized units available`, `% Occupied`) |>
+  slice(-53) |>
+  rename(
+    county_name      = Name,
+    units_available  = `Subsidized units available`,
+    pct_occupied     = `% Occupied`
+    ) |>
+  mutate(
+    total_units = floor(100 / pct_occupied * units_available)
+    )
+
+county_complete_managed <- county_complete |>
+  filter(state == "California") |>
+  select(name, pop_2019) |>
+  rename(county_name = name)
+
+afford <- incarceration_managed |>
+  left_join(hud_managed) |>
+  left_join(county_complete_managed) |>
+  left_join(ca_econ_regions) |>
+  mutate(
+    available_unit_rate = units_available / pop_2019 * 100000,
+    total_unit_rate     = total_units / pop_2019 * 100000
+    )
+
+afford[13, 8] <- "Bay Area" 
+afford[41, 8] <- "North State" 
+
+afford_grouped_log <- afford |>
+  filter(!is.na(available_unit_rate)) |>
+  mutate(
+    econ_region_grouped = case_when( 
+      econ_region == "Kern County"        ~ "Single Counties",
+      econ_region == "Los Angeles County" ~ "Single Counties",
+      econ_region == "Orange County"      ~ "Single Counties",
+      TRUE                                ~ econ_region
+      ),
+    log_total_jail_pop_rate = log(total_jail_pop_rate)
+    )
+```
+
+# Tidy Model: Linear Regression
+
+The final models for this project, based on the visualizations from [Exploring the Data](explore_data.qmd), used these variables:
+
+- `log_total_jail_pop_rate`
+- `total_jail_pop_rate`
+- `available_unit_rate`
+- `urbanicity`
+- `econ_region_grouped`
+
+Information on these variables can be found in [Data Management](data_management.qmd).
+
+`total_jail_pop_rate` and `log_total_jail_pop_rate` are both outcome variables that we will see in [Linear Models](#linear-models). For both, the baseline is a rural county in the Bay Area.
+
+## Linear Models {#linear-models}
+
+@tbl-linear-model shows the tidy model coefficient estimates for the non-log-transformed model (uses `total_jail_pop_rate`), and @tbl-log-linear-model shows the tidy model coefficient estimates for the log-transformed model (uses `log_total_jail_pop_rate`). @fig-model-resid displays the residual plots for the first model (@fig-model-resid-1) and the log model (@fig-model-resid-2).
+
+```{r}
+#| label: tbl-linear-model
+#| tbl-cap: "Model coefficient estimates (no log)"
+#| tbl-cap-location: top
+
+project_fit <- linear_reg() |>
+    set_engine("lm") |>
+    fit(
+      total_jail_pop_rate ~ available_unit_rate * urbanicity + econ_region_grouped,
+      data = afford_grouped_log
+      )
+
+project_fit |> 
+  tbl_regression(
+    intercept = TRUE, # includes intercept
+    estimate_fun = label_style_sigfig(digits = 4), # rounds the coefficient digits to 4 decimals
+    conf.int = FALSE # removes confidence interval. It will be shown in bootstrapping.
+    ) |>
+  as_gt() |> # makes into gt object compatible with the opt_interactive function
+  opt_interactive(use_compact_mode = TRUE) # allows for tabs in the table
+```
+
+```{r}
+#| label: tbl-log-linear-model
+#| tbl-cap: "log Model coefficient estimates"
+#| tbl-cap-location: top
+
+project_log_fit <- linear_reg() |>
+    set_engine("lm") |>
+    fit(
+      log_total_jail_pop_rate ~ available_unit_rate * urbanicity + econ_region_grouped,
+      data = afford_grouped_log
+      )
+
+project_log_fit |> 
+  tbl_regression(
+    intercept = TRUE, # includes intercept
+    estimate_fun = label_style_sigfig(digits = 4), # rounds the coefficient digits to 4 decimals
+    conf.int = FALSE # removes confidence interval. It will be shown in bootstrapping.
+    ) |>
+  as_gt() |> # makes into gt object compatible with the opt_interactive function
+  opt_interactive(use_compact_mode = TRUE) # allows for tabs in the table
+```
+
+## Model Selection
+
+```{r}
+#| label: fig-model-resid
+#| fig-cap: "Residual plots"
+#| fig-subcap:
+#|   - "Residuals for predicted jail population rate"
+#|   - "Residuals for predicted log-transformed jail population rate" 
+#| layout-ncol: 2
+#| fig-cap-location: top
+
+project_fit_aug <- augment(project_fit$fit)
+
+ggplot(project_fit_aug, mapping = aes(x = .fitted, y = .resid)) +
+  geom_point(alpha = 0.5) +
+  geom_hline(yintercept = 0, color = "black", lty = "dashed") +
+  labs(
+    x = "Predicted jail population rate", 
+    y = "Residuals"
+    ) +
+  theme_minimal()
+
+project_log_fit_aug <- augment(project_log_fit$fit)
+
+ggplot(project_log_fit_aug, mapping = aes(x = .fitted, y = .resid)) +
+  geom_point(alpha = 0.5) +
+  geom_hline(yintercept = 0, color = "black", lty = "dashed") +
+  labs(
+    x = "Predicted log(jail population rate)", 
+    y = "Residuals"
+    ) +
+  theme_minimal()
+```
+
+Both models exhibit non-constant variance, as seen in @fig-model-resid, but the non-transformed model has $R^2_{\text{adj}}$ = `r glance(project_fit$fit)$adj.r.squared`, and the log-transformed model has $R^2_{\text{adj}}$ = `r glance(project_log_fit$fit)$adj.r.squared`. Given that $R^2_{\text{adj}}$ is higher for the log-linear model, I went forward with that model in bootstrapping.
+
+# Bootstrapping
+
+@tbl-bootstrap shows the percent change results from my bootstrapped 95% confidence intervals. Percent changes were calculated with @eq-percent-change. Bootstrapping was done with `set.seed(385)`.
+
+```{r}
+#| label: tbl-bootstrap
+#| tbl-cap: "Percent change bootstrapped 95% confidence intervals"
+
+set.seed(385)
+
+analysis_boots <- afford_grouped_log |>
+  specify(log_total_jail_pop_rate ~ available_unit_rate * urbanicity + econ_region_grouped) |>
+  generate(reps = 1000, type = "bootstrap") |>
+  fit()
+
+observed_fit <- afford_grouped_log |>
+  specify(log_total_jail_pop_rate ~ available_unit_rate * urbanicity + econ_region_grouped) |>
+  fit()
+
+boots_ci <- get_confidence_interval(
+  analysis_boots,
+  point_estimate = observed_fit,
+  level = 0.95,
+  type = "percentile"
+)
+
+boots_ci |> 
+  filter(term != "intercept") |> # removes intercept row because it's interpretation is nonsensical
+  mutate( # calculates the percent change, rounded to the nearest 2 decimal places
+    lower_ci = round((exp(lower_ci) - 1) * 100, 2),
+    upper_ci = round((exp(upper_ci) - 1) * 100, 2)
+  ) |>
+  gt() |> 
+  opt_interactive(use_compact_mode = TRUE) |> # allows for tabs in the table
+  cols_label(
+    term     = "Coefficient Variable Name",
+    lower_ci = "Low CI",
+    upper_ci = "High CI"
+  )
+```
+
+# Results
+
+The intercept for our baseline, a rural county in the Bay Area, is 5.722, or an average total jail population rate of 305.52 ($e^{5.722} \approx 305.52$). Although @tbl-log-linear-model provides p-values, @tbl-bootstrap clarifies which of these variables produce a statistically significant effect.
+
+## Log-Linear Model Explanation
+
+Let $\log(Y_0) = \beta_0 + \beta_1 x_1$ and $\log(Y_1) = \beta_0 + \beta_1 (x_1 + 1)$. To measure the difference in effect for $Y_1$, start with
+$$
+\log(Y_1) - \log(Y_0) = \beta_0 + \beta_1 (x_1 + 1) - (\beta_0 + \beta_1 x_1) = \beta_1
+$$
+With log rules, we can get
+$$
+\log(Y_1) - \log(Y_0) = \log \bigg( \frac{Y_1}{Y_0} \bigg) = \beta_1
+$$
+After exponentiating,
+$$
+\frac{Y_1}{Y_0} = \exp(\beta_1)
+$$
+Subtracting 1, we can get
+$$
+\frac{Y_1}{Y_0} - 1 = \frac{Y_1 - Y_0}{Y_0} = \exp(\beta_1) - 1
+$$
+This is the proportional change from $Y_0$ to $Y_1$. To get this in percent-form, multiply the right-hand side by 100:
+$$
+Y_{\Delta\%} = (\exp(\beta_1) -1)(100)
+$$ {#eq-percent-change}
+where $Y_{\Delta\%}$ is the percent-change from a 1-unit increase in $x_1$.
+
+
+## Conclusion {#conclusion}
+
+The only variable without 0 in its confidence interval (as seen in @tbl-bootstrap) was `econ_region_grouped`, and only for the regions Capital, North State, Redwood, and Southern Border when compared against the Bay Area region. 
+
+This implies there is not enough evidence to suggest that the available Section 8 housing unit rate has a statistically significant effect on the average total jail population rate, controlling for urbanicity. Similarly, there is not enough evidence to suggest that the urbanicity of a county has a statistically significant effect on on the average total jail population rate.
+
+Because their intervals do not include zero, we can claim the following with 95% confidence when comparing against a county in the Bay Area, and all else is held constant:
+
+1. For counties in the Capital region, the average total jail population rate is between 19.18% to 86.91% higher.
+
+2. For counties in the North State region, the average total jail population rate is between 4.56% to 69.63% higher.
+
+3. For counties in the Redwood region, the average total jail population rate is between 12.86% to 131.38% higher.
+
+4. For counties in the Southern Border region, the average total jail population rate is between 1.68% to 47.95% higher.
+
+Contradictory to the research question, the availability of affordable housing is not significantly associated with total jail population rates.
