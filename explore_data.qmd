@@ -1,5 +1,231 @@
 ---
-title: "explore_data"
+title: "Exploring the Data"
 format: html
 ---
+
+```{r}
+#| label: read-data
+#| echo: false
+
+library(tidyverse)
+library(usdata)
+library(gt)
+library(gtsummary)
+
+incarceration <- read_csv(here::here("data/incarceration_trends_county.csv"))
+hud_census_2019 <- read_csv(here::here("data/COUNTY_2019_2010census.csv"))
+ca_econ_regions <- read_csv(here::here("data/ca_econ_regions.csv"))
+county_complete <- usdata::county_complete
+
+incarceration_managed <- incarceration |>
+  filter(year == 2019, state_abbr == "CA") |>
+  select(county_name, total_jail_pop_rate, urbanicity) |>
+  mutate(
+    urbanicity = factor(urbanicity,
+                        levels = c("rural", "small/mid", "suburban", "urban"),
+                        ordered = FALSE)
+  )
+
+hud_managed <- hud_census_2019 |>
+  select(Name, `Subsidized units available`, `% Occupied`) |>
+  slice(-53) |>
+  rename(
+    county_name      = Name,
+    units_available  = `Subsidized units available`,
+    pct_occupied     = `% Occupied`
+    ) |>
+  mutate(
+    total_units = floor(100 / pct_occupied * units_available)
+    )
+
+county_complete_managed <- county_complete |>
+  filter(state == "California") |>
+  select(name, pop_2019) |>
+  rename(county_name = name)
+
+afford <- incarceration_managed |>
+  left_join(hud_managed) |>
+  left_join(county_complete_managed) |>
+  left_join(ca_econ_regions) |>
+  mutate(
+    available_unit_rate = units_available / pop_2019 * 100000,
+    total_unit_rate     = total_units / pop_2019 * 100000
+    )
+
+afford[13, 8] <- "Bay Area" 
+afford[41, 8] <- "North State" 
+
+afford_grouped_log <- afford |>
+  filter(!is.na(available_unit_rate)) |>
+  mutate(
+    econ_region_grouped = case_when( 
+      econ_region == "Kern County"        ~ "Single Counties",
+      econ_region == "Los Angeles County" ~ "Single Counties",
+      econ_region == "Orange County"      ~ "Single Counties",
+      TRUE                                ~ econ_region
+      ),
+    log_total_jail_pop_rate = log(total_jail_pop_rate)
+    )
+```
+
+# Variable Summary
+
+The variables this project is interested in are:
+
+- `log_total_jail_pop_rate`
+- `total_jail_pop_rate`
+- `total_unit_rate`
+- `available_unit_rate`
+- `econ_region_grouped`
+- `urbanicity`
+
+@tbl-summary displays the median, mean, and standard deviation of the first 3 variables, and the counts and percentage proportion of the last 2 variables. See [Data Management](data_management.qmd) for how these variables were managed for analysis.
+
+```{r}
+#| label: tbl-summary
+#| tbl-cap: "Key variables summary"
+
+afford_grouped_log |>
+  tbl_summary(
+    label = list(
+      log_total_jail_pop_rate = "Log-Transformed Jail Population (Per 100k)",
+      total_jail_pop_rate     = "Total Jail Population (Per 100k)",
+      total_unit_rate         = "Total Section 8 Units (Per 100k)",
+      available_unit_rate     = "Available Section 8 Units (Per 100k)",
+      econ_region_grouped     = "California Economic Regions",
+      urbanicity              = "Urbanicity"
+    ),
+    include = c(log_total_jail_pop_rate, total_jail_pop_rate, total_unit_rate,
+                available_unit_rate, econ_region_grouped, urbanicity),
+    statistic = list(
+      all_continuous() ~ "{median}, {mean} ({sd})", # added median and mean for comparison
+      all_categorical() ~ "{n} ({p}%)"
+      )
+    ) |>
+  as_gt() |> # makes into gt object compatible with the opt_interactive function
+  opt_interactive(use_compact_mode = TRUE) # allows for tabs in the table
+```
+
+# Variable Visualizations
+
+@fig-total-jail-pop-hist displays histograms of `total_jail_pop_rate` (@fig-total-jail-pop-hist-1) and `log(total_jail_pop_rate)` (@fig-total-jail-pop-hist-2), where the blue line is the mean, and the red line is the median. The former shows a right-skew, and the latter is more normally distributed. 
+
+However, since both plots have higher means than medians, both display at least slight right-skew. For my analysis, I ended up using `log(total_jail_pop_rate)` as the dependent variable.
+
+@fig-other-histograms displays histograms of `total_unit_rate` (@fig-other-histograms-1) and `available_unit_rate` (@fig-other-histograms-2), where the blue line is the mean, and the red line is the median. Both show clear right-skew, as supported by their means being higher than their medians.
+
+@fig-urbanicity-bar displays the frequency of counties in each of the regions defined by `urbanicity`. @fig-econ-region-bar does the same for California's economic regions, defined by `econ_region_grouped`. Further information on `econ_region_grouped` can be found [here](data_management.qmd).
+
+```{r}
+#| label: fig-total-jail-pop-hist
+#| fig-cap: "Outcome variable histograms"
+#| fig-subcap:
+#|   - "Total jail population rate (per 100k)"
+#|   - "log-transformed total jail population rate (per 100k)" 
+#| layout-ncol: 2
+#| fig-cap-location: top
+
+mean_jail_rate <- mean(afford_grouped_log$total_jail_pop_rate, na.rm = TRUE)
+med_jail_rate  <- median(afford_grouped_log$total_jail_pop_rate, na.rm = TRUE)
+mean_log_rate  <- mean(afford_grouped_log$log_total_jail_pop_rate, na.rm = TRUE)
+med_log_rate   <- median(afford_grouped_log$log_total_jail_pop_rate, na.rm = TRUE)
+
+afford_grouped_log |>
+  ggplot(aes(x = total_jail_pop_rate)) +
+  geom_histogram(binwidth = 60) +
+  geom_vline(aes(xintercept = mean_jail_rate), colour = "darkblue") +
+  geom_vline(aes(xintercept = med_jail_rate), colour = "red") +
+  theme_minimal() +
+  labs(
+    x = NULL,
+    y = "Frequency"
+  ) +
+  theme(legend.position="none")
+
+afford_grouped_log |>
+  ggplot(aes(x = log_total_jail_pop_rate)) +
+  geom_histogram(binwidth = 0.15) +
+  geom_vline(aes(xintercept = mean_log_rate), colour = "darkblue") +
+  geom_vline(aes(xintercept = med_log_rate), colour = "red") +
+  theme_minimal() +
+  labs(
+    x = NULL,
+    y = "Frequency"
+  )
+```
+
+```{r}
+#| label: fig-other-histograms
+#| fig-cap: "Section 8 unit rates, total and available"
+#| fig-subcap:
+#|   - "Total Section 8 unit rate (per 100k)"
+#|   - "Available Section 8 unit rate (per 100k)" 
+#| layout-ncol: 2
+#| fig-cap-location: top
+
+mean_unit_rate        <- mean(afford_grouped_log$total_unit_rate, na.rm = TRUE)
+med_unit_rate         <- median(afford_grouped_log$total_unit_rate, na.rm = TRUE)
+mean_unit_avail_rate  <- mean(afford_grouped_log$available_unit_rate, na.rm = TRUE)
+med_unit_avail_rate   <- median(afford_grouped_log$available_unit_rate, na.rm = TRUE)
+
+afford_grouped_log |>
+  ggplot(aes(x = total_unit_rate)) +
+  geom_histogram() +
+  geom_vline(aes(xintercept = mean_unit_rate), colour = "darkblue") +
+  geom_vline(aes(xintercept = med_unit_rate), colour = "red") +
+  theme_minimal() +
+  labs(
+    x = NULL,
+    y = "Frequency"
+  ) +
+  theme(legend.position="none")
+
+afford_grouped_log |>
+  ggplot(aes(x = available_unit_rate)) +
+  geom_histogram() +
+  geom_vline(aes(xintercept = mean_unit_avail_rate), colour = "darkblue") +
+  geom_vline(aes(xintercept = med_unit_avail_rate), colour = "red") +
+  theme_minimal() +
+  labs(
+    x = NULL,
+    y = "Frequency"
+  )
+```
+
+```{r}
+#| label: fig-urbanicity-bar
+#| fig-cap: "County frequency by urbanicity"
+#| fig-cap-location: top
+
+afford_grouped_log |>
+  ggplot(aes(x = urbanicity, fill = urbanicity)) +
+  geom_bar() +
+  scale_fill_viridis_d() +
+  theme_minimal() +
+  theme(legend.position = "none") +
+  labs(
+    x = "Urbanicity",
+    y = "Frequency"
+  )
+```
+
+```{r}
+#| label: fig-econ-region-bar
+#| fig-cap: "County frequency by economic region"
+#| fig-cap-location: top
+
+afford_grouped_log |>
+  ggplot(aes(
+    y = fct_infreq(econ_region_grouped), # fct_infreq orders by number of observations
+    fill = fct_infreq(econ_region_grouped)
+    )) +
+  geom_bar() +
+  scale_fill_viridis_d() +
+  theme_minimal() +
+  theme(legend.position = "none") +
+  labs(
+    y = "Economic Region",
+    x = "Frequency"
+  )
+```
 

@@ -1,10 +1,98 @@
 [
   {
+    "objectID": "data_sources.html",
+    "href": "data_sources.html",
+    "title": "Data Sources",
+    "section": "",
+    "text": "I collected my data from the Vera Incarceration and Inequality Public Data dataset (Vera Institute of Justice [Vera], 2025), the U.S. Department of Housing and Urban Development (HUD) Office of Policy Development and Research 2025 picture of subsidized households (Office of Policy Development and Research [HUD], 2026), and the county_complete dataset from the usdata R package (Çetinkaya-Rundel et al., 2024). Additionally, I created a Google Sheets document called “Econ Regions.”\nThe names for the datasets, as they are used in this project, are:",
+    "crumbs": [
+      "Getting Started",
+      "Data Sources"
+    ]
+  },
+  {
+    "objectID": "data_sources.html#econ-regions",
+    "href": "data_sources.html#econ-regions",
+    "title": "Data Sources",
+    "section": "Econ Regions",
+    "text": "Econ Regions\nMy Google Sheets document uses the economic regions classified by California’s Jobs First website (State of California, 2026). The dataset contains county_name and econ_region. It only includes counties in California.\nca_econ_regions has 58 observations and 2 variables.",
+    "crumbs": [
+      "Getting Started",
+      "Data Sources"
+    ]
+  },
+  {
+    "objectID": "data_sources.html#r-package-usdata",
+    "href": "data_sources.html#r-package-usdata",
+    "title": "Data Sources",
+    "section": "R Package: usdata",
+    "text": "R Package: usdata\ncounty_complete is compiled from various federal agencies’ data, including the US Census, the American Community Survey, and data distributed by the Bureau of Labor Statistics.\ncounty_complete has 3142 observations and 188 variables.",
+    "crumbs": [
+      "Getting Started",
+      "Data Sources"
+    ]
+  },
+  {
+    "objectID": "data_sources.html#united-states-department-of-housing-and-urban-development",
+    "href": "data_sources.html#united-states-department-of-housing-and-urban-development",
+    "title": "Data Sources",
+    "section": "United States Department of Housing and Urban Development",
+    "text": "United States Department of Housing and Urban Development\nData on households were sent by agencies and landlords to HUD, and were summarized by HUD. Data on the number of units available and units occupied are from HUD’s own administrative records.\nhud_census_2019 has 53 observations and 70 variables.",
+    "crumbs": [
+      "Getting Started",
+      "Data Sources"
+    ]
+  },
+  {
+    "objectID": "data_sources.html#vera-institute-of-justice",
+    "href": "data_sources.html#vera-institute-of-justice",
+    "title": "Data Sources",
+    "section": "Vera Institute of Justice",
+    "text": "Vera Institute of Justice\nVera sourced the incarceration data from Vera’s existing Incarceration Trends project, demographic data from the U.S. Census American Community Survey (ACS), economic data from the U.S. Census Small Area Income and Poverty Estimates (SAIPE), Census of Business Patterns (CBP), and ACS datasets, and the U.S. Bureau of Labor Statistics Local Area Unemployment Statistics (LAUS) and Alternative Measures of Labor Underutilization for States (STALT) datasets.\nincarceration has 128507 observations and 164 variables.",
+    "crumbs": [
+      "Getting Started",
+      "Data Sources"
+    ]
+  },
+  {
     "objectID": "about.html",
     "href": "about.html",
     "title": "About",
     "section": "",
     "text": "About this site\n\n\nCode\n1 + 1\n\n\n[1] 2"
+  },
+  {
+    "objectID": "data_management.html",
+    "href": "data_management.html",
+    "title": "Data Management",
+    "section": "",
+    "text": "Code\nlibrary(tidyverse)\nlibrary(usdata)\nlibrary(gt)\nlibrary(gtsummary)\n\n1incarceration &lt;- read_csv(here::here(\"data/incarceration_trends_county.csv\"))\nhud_census_2019 &lt;- read_csv(here::here(\"data/COUNTY_2019_2010census.csv\"))\n2ca_econ_regions &lt;- read_csv(here::here(\"data/ca_econ_regions.csv\"))\n3county_complete &lt;- usdata::county_complete\n\n\n\n1\n\nincarceration and hud_census_2019 were downloaded from their original sources, then they were read in using read_csv().\n\n2\n\nca_econ_regions was originally read in through read_sheet() from the googlesheets4 package. But for this analysis, I used write.csv() to store the data frame in a folder, which is why it is read through read_csv() here.\n\n3\n\ncounty_complete was directly added to the environment through the usdata package.",
+    "crumbs": [
+      "Getting Started",
+      "Data Management"
+    ]
+  },
+  {
+    "objectID": "data_management.html#calculating-total_units",
+    "href": "data_management.html#calculating-total_units",
+    "title": "Data Management",
+    "section": "Calculating total_units",
+    "text": "Calculating total_units\nLet \\(T\\) be the number of total units, \\(P\\) be the percent of units occupied, \\(A\\) be the number of available units, and \\(\\lfloor \\cdot \\rfloor\\) be the floor function, which rounds its input to the nearest integer at or below it:\n\\[\nT = \\bigg{\\lfloor} \\frac{100}{P}A \\bigg{\\rfloor}\n\\tag{1}\\]",
+    "crumbs": [
+      "Getting Started",
+      "Data Management"
+    ]
+  },
+  {
+    "objectID": "data_management.html#calculating-available_unit_rate-and-total_unit_rate",
+    "href": "data_management.html#calculating-available_unit_rate-and-total_unit_rate",
+    "title": "Data Management",
+    "section": "Calculating available_unit_rate and total_unit_rate",
+    "text": "Calculating available_unit_rate and total_unit_rate\nLet \\(A\\) be the number of available Section 8 housing units in a county, \\(T\\) be the number of Total Section 8 housing units in a county, \\(N\\) be the population of the county, and \\(R_A\\) and \\(R_T\\) be the unit rates for units_available and total_units, respectively:\n\\[\nR_A = (100,000) \\frac{A}{N}\n\\tag{2}\\]\n\\[\nR_T = (100,000) \\frac{T}{N}\n\\tag{3}\\]",
+    "crumbs": [
+      "Getting Started",
+      "Data Management"
+    ]
   },
   {
     "objectID": "homepage.html",
@@ -14,6 +102,17 @@
     "text": "The Problem\nIn theory, social welfare programs help mitigate crime and poverty, acting as a socioeconomic insurance against criminal behavior. Assessing affordable housing’s affect on incarcerated population levels could potentially indicate an economic insurance against the costs surrounding jailing, court fees, regular imprisonment costs,\n\n\nThe Question\nDoes the availability of affordable housing affect the average total jail population rate of a county?\n\n\nThe Method\nWith my selected datasets, I will use linear regression to model the rate of available Section 8 housing units (per 100k people) as a predictor for the average total jail population rate (per 100k people).",
     "crumbs": [
       "Overview"
+    ]
+  },
+  {
+    "objectID": "explore_data.html",
+    "href": "explore_data.html",
+    "title": "Exploring the Data",
+    "section": "",
+    "text": "Variable Summary\nThe variables this project is interested in are:\n\nlog_total_jail_pop_rate\ntotal_jail_pop_rate\ntotal_unit_rate\navailable_unit_rate\necon_region_grouped\nurbanicity\n\nTable 1 displays the median, mean, and standard deviation of the first 3 variables, and the counts and percentage proportion of the last 2 variables. See Data Management for how these variables were managed for analysis.\n\n\nCode\nafford_grouped_log |&gt;\n  tbl_summary(\n    label = list(\n      log_total_jail_pop_rate = \"Log-Transformed Jail Population (Per 100k)\",\n      total_jail_pop_rate     = \"Total Jail Population (Per 100k)\",\n      total_unit_rate         = \"Total Section 8 Units (Per 100k)\",\n      available_unit_rate     = \"Available Section 8 Units (Per 100k)\",\n      econ_region_grouped     = \"California Economic Regions\",\n      urbanicity              = \"Urbanicity\"\n    ),\n    include = c(log_total_jail_pop_rate, total_jail_pop_rate, total_unit_rate,\n                available_unit_rate, econ_region_grouped, urbanicity),\n    statistic = list(\n      all_continuous() ~ \"{median}, {mean} ({sd})\", # added median and mean for comparison\n      all_categorical() ~ \"{n} ({p}%)\"\n      )\n    ) |&gt;\n  as_gt() |&gt; # makes into gt object compatible with the opt_interactive function\n  opt_interactive(use_compact_mode = TRUE) # allows for tabs in the table\n\n\n\n\nTable 1: Key variables summary\n\n\n\n\n\n\n\n\n\n\n1 Median, Mean (SD); n (%)\n\n\n\n\n\n\n\n\n\n\n\n\nVariable Visualizations\nFigure 1 displays histograms of total_jail_pop_rate (Figure 1 (a)) and log(total_jail_pop_rate) (Figure 1 (b)), where the blue line is the mean, and the red line is the median. The former shows a right-skew, and the latter is more normally distributed.\nHowever, since both plots have higher means than medians, both display at least slight right-skew. For my analysis, I ended up using log(total_jail_pop_rate) as the dependent variable.\nFigure 2 displays histograms of total_unit_rate (Figure 2 (a)) and available_unit_rate (Figure 2 (b)), where the blue line is the mean, and the red line is the median. Both show clear right-skew, as supported by their means being higher than their medians.\nFigure 3 displays the frequency of counties in each of the regions defined by urbanicity. Figure 4 does the same for California’s economic regions, defined by econ_region_grouped. Further information on econ_region_grouped can be found here.\n\nCode\nmean_jail_rate &lt;- mean(afford_grouped_log$total_jail_pop_rate, na.rm = TRUE)\nmed_jail_rate  &lt;- median(afford_grouped_log$total_jail_pop_rate, na.rm = TRUE)\nmean_log_rate  &lt;- mean(afford_grouped_log$log_total_jail_pop_rate, na.rm = TRUE)\nmed_log_rate   &lt;- median(afford_grouped_log$log_total_jail_pop_rate, na.rm = TRUE)\n\nafford_grouped_log |&gt;\n  ggplot(aes(x = total_jail_pop_rate)) +\n  geom_histogram(binwidth = 60) +\n  geom_vline(aes(xintercept = mean_jail_rate), colour = \"darkblue\") +\n  geom_vline(aes(xintercept = med_jail_rate), colour = \"red\") +\n  theme_minimal() +\n  labs(\n    x = NULL,\n    y = \"Frequency\"\n  ) +\n  theme(legend.position=\"none\")\n\nafford_grouped_log |&gt;\n  ggplot(aes(x = log_total_jail_pop_rate)) +\n  geom_histogram(binwidth = 0.15) +\n  geom_vline(aes(xintercept = mean_log_rate), colour = \"darkblue\") +\n  geom_vline(aes(xintercept = med_log_rate), colour = \"red\") +\n  theme_minimal() +\n  labs(\n    x = NULL,\n    y = \"Frequency\"\n  )\n\n\n\n\nFigure 1: Outcome variable histograms\n\n\n\n\n\n\n\n\n\n\n(a) Total jail population rate (per 100k)\n\n\n\n\n\n\n\n\n\n\n\n(b) log-transformed total jail population rate (per 100k)\n\n\n\n\n\n\n\n\n\nCode\nmean_unit_rate        &lt;- mean(afford_grouped_log$total_unit_rate, na.rm = TRUE)\nmed_unit_rate         &lt;- median(afford_grouped_log$total_unit_rate, na.rm = TRUE)\nmean_unit_avail_rate  &lt;- mean(afford_grouped_log$available_unit_rate, na.rm = TRUE)\nmed_unit_avail_rate   &lt;- median(afford_grouped_log$available_unit_rate, na.rm = TRUE)\n\nafford_grouped_log |&gt;\n  ggplot(aes(x = total_unit_rate)) +\n  geom_histogram() +\n  geom_vline(aes(xintercept = mean_unit_rate), colour = \"darkblue\") +\n  geom_vline(aes(xintercept = med_unit_rate), colour = \"red\") +\n  theme_minimal() +\n  labs(\n    x = NULL,\n    y = \"Frequency\"\n  ) +\n  theme(legend.position=\"none\")\n\nafford_grouped_log |&gt;\n  ggplot(aes(x = available_unit_rate)) +\n  geom_histogram() +\n  geom_vline(aes(xintercept = mean_unit_avail_rate), colour = \"darkblue\") +\n  geom_vline(aes(xintercept = med_unit_avail_rate), colour = \"red\") +\n  theme_minimal() +\n  labs(\n    x = NULL,\n    y = \"Frequency\"\n  )\n\n\n\n\nFigure 2: Section 8 unit rates, total and available\n\n\n\n\n\n\n\n\n\n\n(a) Total Section 8 unit rate (per 100k)\n\n\n\n\n\n\n\n\n\n\n\n(b) Available Section 8 unit rate (per 100k)\n\n\n\n\n\n\n\n\n\n\nCode\nafford_grouped_log |&gt;\n  ggplot(aes(x = urbanicity, fill = urbanicity)) +\n  geom_bar() +\n  scale_fill_viridis_d() +\n  theme_minimal() +\n  theme(legend.position = \"none\") +\n  labs(\n    x = \"Urbanicity\",\n    y = \"Frequency\"\n  )\n\n\n\n\n\nFigure 3: County frequency by urbanicity\n\n\n\n\n\n\n\n\n\n\nCode\nafford_grouped_log |&gt;\n  ggplot(aes(\n    y = fct_infreq(econ_region_grouped), # fct_infreq orders by number of observations\n    fill = fct_infreq(econ_region_grouped)\n    )) +\n  geom_bar() +\n  scale_fill_viridis_d() +\n  theme_minimal() +\n  theme(legend.position = \"none\") +\n  labs(\n    y = \"Economic Region\",\n    x = \"Frequency\"\n  )\n\n\n\n\n\nFigure 4: County frequency by economic region",
+    "crumbs": [
+      "Analysis",
+      "Exploring the Data"
     ]
   }
 ]
