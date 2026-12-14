@@ -1,5 +1,65 @@
 ---
-title: "data_sources"
+title: "Data Sources"
 format: html
 ---
 
+```{r}
+#| label: read-data
+#| echo: false
+
+library(tidyverse)
+library(usdata)
+
+incarceration <- read_csv(here::here("data/incarceration_trends_county.csv"))
+hud_census_2019 <- read_csv(here::here("data/COUNTY_2019_2010census.csv"))
+ca_econ_regions <- read_csv(here::here("data/ca_econ_regions.csv"))
+county_complete <- usdata::county_complete
+```
+
+I collected my data from the Vera Incarceration and Inequality Public Data dataset (Vera Institute of Justice [Vera], 2025), the U.S. Department of Housing and Urban Development (HUD) Office of Policy Development and Research 2025 picture of subsidized households (Office of Policy Development and Research [HUD], 2026), and the county_complete dataset from the usdata R package (Çetinkaya-Rundel et al., 2024). Additionally, I created a Google Sheets document called "Econ Regions."
+
+The names for the datasets, as they are used in this project, are:
+
+1. `ca_econ_regions` (State of California [CA], 2026)
+
+2. `county_complete` (Çetinkaya-Rundel et al., 2024)
+
+3. `hud_census_2019` (HUD, 2025)
+
+4. `incarceration` (Vera, 2025)
+
+# Source Descriptions
+
+## Econ Regions
+
+My Google Sheets [document](https://docs.google.com/spreadsheets/d/1lPrXvyP0_r4c1CKzU3Hv2SdJr7KCyjIv3zkJGLXBvNA/edit?usp=sharing) uses the economic regions classified by California's Jobs First website (State of California, 2026). The dataset contains `county_name` and `econ_region`. It only includes counties in California.
+
+`ca_econ_regions` has `r nrow(ca_econ_regions)` observations and `r ncol(ca_econ_regions)` variables.
+
+## R Package: usdata
+
+`county_complete` is compiled from various federal agencies' data, including the US Census, the American Community Survey, and data distributed by the Bureau of Labor Statistics.
+
+`county_complete` has `{r} nrow(county_complete)` observations and `{r} ncol(county_complete)` variables.
+
+## United States Department of Housing and Urban Development
+
+Data on households were sent by agencies and landlords to HUD, and were summarized by HUD. Data on the number of units available and units occupied are from HUD's own administrative records.
+
+`hud_census_2019` has `{r} nrow(hud_census_2019)` observations and `{r} ncol(hud_census_2019)` variables.
+
+## Vera Institute of Justice
+
+Vera sourced the `incarceration` data from Vera’s existing Incarceration Trends project, demographic data from the U.S. Census American Community Survey (ACS), economic data from the U.S. Census Small Area Income and Poverty Estimates (SAIPE), Census of Business Patterns (CBP), and ACS datasets, and the U.S. Bureau of Labor Statistics Local Area Unemployment Statistics (LAUS) and Alternative Measures of Labor Underutilization for States (STALT) datasets.
+
+`incarceration` has `{r} nrow(incarceration)` observations and `{r} ncol(incarceration)` variables.
+
+# Citations
+
+Çetinkaya-Rundel, M., Diez, D., Dorazio, L. (2024). usdata: Data on the States and Counties of the United States. R package version 0.3.1. <https://openintrostat.github.io/usdata/>. <https://github.com/OpenIntroStat/usdata>
+
+Office of Policy Development and Research. (2026). Picture of subsidized households: 2025 [Data set]. U.S. Department of Housing and Urban Development. <https://www.huduser.gov/portal/datasets/assthsg.html>.
+
+State of California. (2026, June 17). Regions. Jobs First. <https://jobsfirst.ca.gov/regions/>.
+
+Vera Institute of Justice (2025). Incarceration and Inequality Public Data [Data set]. <https://github.com/vera-institute/incarceration-inequality-public>.

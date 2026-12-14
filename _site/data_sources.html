@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>data_sources – California: Affordability and Incarceration</title>
+<title>Data Sources – California: Affordability and Incarceration</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -210,15 +210,28 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#source-descriptions" id="toc-source-descriptions" class="nav-link active" data-scroll-target="#source-descriptions">Source Descriptions</a>
+  <ul class="collapse">
+  <li><a href="#econ-regions" id="toc-econ-regions" class="nav-link" data-scroll-target="#econ-regions">Econ Regions</a></li>
+  <li><a href="#r-package-usdata" id="toc-r-package-usdata" class="nav-link" data-scroll-target="#r-package-usdata">R Package: usdata</a></li>
+  <li><a href="#united-states-department-of-housing-and-urban-development" id="toc-united-states-department-of-housing-and-urban-development" class="nav-link" data-scroll-target="#united-states-department-of-housing-and-urban-development">United States Department of Housing and Urban Development</a></li>
+  <li><a href="#vera-institute-of-justice" id="toc-vera-institute-of-justice" class="nav-link" data-scroll-target="#vera-institute-of-justice">Vera Institute of Justice</a></li>
+  </ul></li>
+  <li><a href="#citations" id="toc-citations" class="nav-link" data-scroll-target="#citations">Citations</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
 
 <header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./data_sources.html">Getting Started</a></li><li class="breadcrumb-item"><a href="./data_sources.html">Data Sources</a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title">data_sources</h1>
+<h1 class="title">Data Sources</h1>
 </div>
 
 
@@ -235,8 +248,46 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<p>I collected my data from the Vera Incarceration and Inequality Public Data dataset (Vera Institute of Justice [Vera], 2025), the U.S. Department of Housing and Urban Development (HUD) Office of Policy Development and Research 2025 picture of subsidized households (Office of Policy Development and Research [HUD], 2026), and the county_complete dataset from the usdata R package (Çetinkaya-Rundel et al., 2024). Additionally, I created a Google Sheets document called “Econ Regions.”</p>
+<p>The names for the datasets, as they are used in this project, are:</p>
+<ol type="1">
+<li><p><code>ca_econ_regions</code> (State of California [CA], 2026)</p></li>
+<li><p><code>county_complete</code> (Çetinkaya-Rundel et al., 2024)</p></li>
+<li><p><code>hud_census_2019</code> (HUD, 2025)</p></li>
+<li><p><code>incarceration</code> (Vera, 2025)</p></li>
+</ol>
+<section id="source-descriptions" class="level1">
+<h1>Source Descriptions</h1>
+<section id="econ-regions" class="level2">
+<h2 class="anchored" data-anchor-id="econ-regions">Econ Regions</h2>
+<p>My Google Sheets <a href="https://docs.google.com/spreadsheets/d/1lPrXvyP0_r4c1CKzU3Hv2SdJr7KCyjIv3zkJGLXBvNA/edit?usp=sharing">document</a> uses the economic regions classified by California’s Jobs First website (State of California, 2026). The dataset contains <code>county_name</code> and <code>econ_region</code>. It only includes counties in California.</p>
+<p><code>ca_econ_regions</code> has 58 observations and 2 variables.</p>
+</section>
+<section id="r-package-usdata" class="level2">
+<h2 class="anchored" data-anchor-id="r-package-usdata">R Package: usdata</h2>
+<p><code>county_complete</code> is compiled from various federal agencies’ data, including the US Census, the American Community Survey, and data distributed by the Bureau of Labor Statistics.</p>
+<p><code>county_complete</code> has 3142 observations and 188 variables.</p>
+</section>
+<section id="united-states-department-of-housing-and-urban-development" class="level2">
+<h2 class="anchored" data-anchor-id="united-states-department-of-housing-and-urban-development">United States Department of Housing and Urban Development</h2>
+<p>Data on households were sent by agencies and landlords to HUD, and were summarized by HUD. Data on the number of units available and units occupied are from HUD’s own administrative records.</p>
+<p><code>hud_census_2019</code> has 53 observations and 70 variables.</p>
+</section>
+<section id="vera-institute-of-justice" class="level2">
+<h2 class="anchored" data-anchor-id="vera-institute-of-justice">Vera Institute of Justice</h2>
+<p>Vera sourced the <code>incarceration</code> data from Vera’s existing Incarceration Trends project, demographic data from the U.S. Census American Community Survey (ACS), economic data from the U.S. Census Small Area Income and Poverty Estimates (SAIPE), Census of Business Patterns (CBP), and ACS datasets, and the U.S. Bureau of Labor Statistics Local Area Unemployment Statistics (LAUS) and Alternative Measures of Labor Underutilization for States (STALT) datasets.</p>
+<p><code>incarceration</code> has 128507 observations and 164 variables.</p>
+</section>
+</section>
+<section id="citations" class="level1">
+<h1>Citations</h1>
+<p>Çetinkaya-Rundel, M., Diez, D., Dorazio, L. (2024). usdata: Data on the States and Counties of the United States. R package version 0.3.1. <a href="https://openintrostat.github.io/usdata/" class="uri">https://openintrostat.github.io/usdata/</a>. <a href="https://github.com/OpenIntroStat/usdata" class="uri">https://github.com/OpenIntroStat/usdata</a></p>
+<p>Office of Policy Development and Research. (2026). Picture of subsidized households: 2025 [Data set]. U.S. Department of Housing and Urban Development. <a href="https://www.huduser.gov/portal/datasets/assthsg.html" class="uri">https://www.huduser.gov/portal/datasets/assthsg.html</a>.</p>
+<p>State of California. (2026, June 17). Regions. Jobs First. <a href="https://jobsfirst.ca.gov/regions/" class="uri">https://jobsfirst.ca.gov/regions/</a>.</p>
+<p>Vera Institute of Justice (2025). Incarceration and Inequality Public Data [Data set]. <a href="https://github.com/vera-institute/incarceration-inequality-public" class="uri">https://github.com/vera-institute/incarceration-inequality-public</a>.</p>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -487,6 +538,11 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
         if (link.dataset.originalHref !== undefined) {
           link.href = link.dataset.originalHref;
         }
+          // target, if specified
+          link.setAttribute("target", "_blank");
+          if (link.getAttribute("rel") === null) {
+            link.setAttribute("rel", "noopener");
+          }
       }
     }
   function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
