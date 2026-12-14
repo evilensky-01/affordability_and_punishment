@@ -39,6 +39,7 @@ website:
 
 format:
   html:
+    link-external-newwindow: true
     code-fold: true
     theme:
        light: journal
