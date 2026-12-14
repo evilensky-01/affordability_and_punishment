@@ -20,7 +20,7 @@ website:
             href: https://github.com/evilensky-01/proj02-affordability-and-incarceration
     contents: 
       - text: Overview
-        href: homepage.qmd
+        href: index.qmd
       - section: "Getting Started"
         contents: 
           - text: Data Sources
