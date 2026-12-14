@@ -1,5 +1,200 @@
 ---
-title: "data_management"
+title: "Data Management"
 format: html
 ---
 
+# Data and Packages
+
+```{r}
+#| label: read-data
+library(tidyverse)
+library(usdata)
+library(gt)
+library(gtsummary)
+
+incarceration <- read_csv(here::here("data/incarceration_trends_county.csv")) # <1>
+hud_census_2019 <- read_csv(here::here("data/COUNTY_2019_2010census.csv")) # <1>
+ca_econ_regions <- read_csv(here::here("data/ca_econ_regions.csv")) # <2>
+county_complete <- usdata::county_complete # <3>
+```
+
+1. `incarceration` and `hud_census_2019` were downloaded from their original sources, then they were read in using `read_csv()`.
+
+2. `ca_econ_regions` was originally read in through `read_sheet()` from the `googlesheets4` package. But for this analysis, I used `write.csv()` to store the data frame in a folder, which is why it is read through `read_csv()` here.
+
+3. `county_complete` was directly added to the environment through the `usdata` package.
+
+# Wrangling the Data
+
+```{r}
+#| label: managed-data
+
+incarceration_managed <- incarceration |>
+  filter(year == 2019, state_abbr == "CA") |> # <1>
+  select(county_name, total_jail_pop_rate, urbanicity) |> # <2>
+  mutate(urbanicity = factor(urbanicity, # <3>
+                             levels = c("rural", "small/mid", # <3>
+                                        "suburban", "urban"), # <3>
+                             ordered = FALSE # <3>
+                             )
+  )
+
+hud_managed <- hud_census_2019 |>
+  select(Name, `Subsidized units available`, `% Occupied`) |> # <4>
+  slice(-53) |> # <5>
+  rename( # <6>
+    county_name      = Name, # <6>
+    units_available  = `Subsidized units available`, # <6>
+    pct_occupied     = `% Occupied` # <6>
+    ) |> # <6>
+  mutate( # <7>
+    total_units = floor(100 / pct_occupied * units_available) # <7>
+    ) # <7>
+
+county_complete_managed <- county_complete |>
+  filter(state == "California") |> # <8>
+  select(name, pop_2019) |> # <9>
+  rename(county_name = name) # <10>
+```
+
+1. Filtered to the year 2019, and only counties in California.
+
+2. Variables of interest in `incarceration` were `county_name` (joining), `total_jail_pop_rate` (outcome), and `urbanicity` (predictor).
+
+3. Factored `urbanicity` so that its levels were in order of region size.
+
+4. Variables of interest in `hud_census_2019` were `Name` (joining), `Subsidized units available` (predictor), and `% Occupied` (proxy).
+
+5. Removed a row where the county name was "Missing, California".
+
+6. Renamed the selected variables to be cleaner for future use and joining.
+
+7. `total_units` was calculated using the following @eq-total-units.
+
+8. Filtered to only show counties in California.
+
+9. Variables of interest in `county_complete` were `name` (joining) and `pop_2019` (proxy).
+
+10. Renamed for easy joining.
+
+# Joining the Data
+
+```{r}
+#| label: join-data
+
+afford <- incarceration_managed |>
+  left_join(hud_managed) |> # <1>
+  left_join(county_complete_managed) |> # <1>
+  left_join(ca_econ_regions) |> # <1>
+  mutate( # <2>
+    available_unit_rate = units_available / pop_2019 * 100000, # <2>
+    total_unit_rate     = total_units / pop_2019 * 100000 # <2>
+    ) # <2>
+
+afford[13, 8] <- "Bay Area" # <3>
+afford[41, 8] <- "North State" # <3>
+```
+
+1. Because all of the datasets contained the variable `county_name`, they were all joined with `left_join()` on `incarceration_managed`.
+
+2. `available_unit_rate` and `total_unit_rate` were added to `afford` using @eq-available-unit-rate and @eq-total-unit-rate, respectively.
+
+3. Searching for missing values led me to finding that `econ_region` had not properly been joined to `afford`, so the values were manually imputed.
+
+# Additional Management From Analysis
+
+Modeling with `total_jail_pop_rate` as the outcome variable revealed two key shortcomings of `afford`:
+
+- Models using a log-transform of `total_jail_pop_rate` consistently achieved higher $R^2_{\text{adj}}$.
+
+- There were regions in `econ_region` with only 1 county, which is not an ideal category size to perform analysis on. These differences can be seen in @tbl-counties-count-before and @tbl-counties-count-after.
+
+The following changes were made to `afford` to create the dataset for analysis, `afford_grouped_log`:
+
+```{r}
+#| label: mods-from-analysis
+
+afford_grouped_log <- afford |>
+  filter(!is.na(available_unit_rate)) |> # <1>
+  mutate(
+    econ_region_grouped = case_when( # <2>
+      econ_region == "Kern County"        ~ "Single Counties", # <2>
+      econ_region == "Los Angeles County" ~ "Single Counties", # <2>
+      econ_region == "Orange County"      ~ "Single Counties", # <2>
+      TRUE                                ~ econ_region # <2>
+      ),
+    log_total_jail_pop_rate = log(total_jail_pop_rate) # <3>
+    )
+```
+
+1. Filtered to remove rows with `available_unit_rate` missing because it is used in our [final model](model_data.qmd).
+
+2. Single counties were grouped to one value using `case_when()`, "Single Counties".
+
+3. log-transform of `total_jail_pop_rate`.
+
+```{r}
+#| label: tbl-counties-count-before
+#| fig-cap: "Counties per economic region before grouping single counties"
+#| fig-cap-location: top
+
+afford |>
+  group_by(econ_region) |>
+  count() |>
+  arrange(desc(n)) |> # this and prior lines get counts of counties in each region
+  ungroup() |> # ensures econ_region is still a column
+  gt() |>
+  cols_label(
+    econ_region = "Economic Region",
+    n                   = "N"
+  ) |>
+  tab_style(
+    style = cell_text(weight = "bold"), # makes column label text bold
+    locations = cells_column_labels()
+  ) |>
+  opt_interactive(use_compact_mode = TRUE) # makes the table not super long
+```
+
+```{r}
+#| label: tbl-counties-count-after
+#| fig-cap: "Counties per economic region after grouping single counties"
+#| fig-cap-location: top
+
+afford_grouped_log |>
+  group_by(econ_region_grouped) |>
+  count() |>
+  arrange(desc(n)) |> # this and prior lines get counts of counties in each region
+  ungroup() |> # ensures econ_region_grouped is still a column
+  gt() |>
+  cols_label(
+    econ_region_grouped = "Economic Region",
+    n                   = "N"
+  ) |>
+  tab_style(
+    style = cell_text(weight = "bold"), # makes column label text bold
+    locations = cells_column_labels()
+  ) |>
+  opt_interactive(use_compact_mode = TRUE) # makes the table not super long
+```
+
+# Equations
+
+## Calculating `total_units`
+
+Let $T$ be the number of total units, $P$ be the percent of units occupied, $A$ be the number of available units, and $\lfloor \cdot \rfloor$ be the floor function, which rounds its input to the nearest integer at or below it:
+
+$$
+T = \bigg{\lfloor} \frac{100}{P}A \bigg{\rfloor}
+$$ {#eq-total-units}
+
+## Calculating `available_unit_rate` and `total_unit_rate`
+
+Let $A$ be the number of available Section 8 housing units in a county, $T$ be the number of Total Section 8 housing units in a county, $N$ be the population of the county, and $R_A$ and $R_T$ be the unit rates for `units_available` and `total_units`, respectively:
+
+$$
+R_A = (100,000) \frac{A}{N}
+$$ {#eq-available-unit-rate}
+
+$$
+R_T = (100,000) \frac{T}{N}
+$$ {#eq-total-unit-rate}
