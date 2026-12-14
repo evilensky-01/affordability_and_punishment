@@ -2,6 +2,10 @@ project:
   type: website
   output-dir: docs
 
+author:
+  - name: Elazar Vilensky Summerfeld
+    affiliation: California State University, Chico
+
 website:
   title: "California: Affordability and Incarceration"
   sidebar:
