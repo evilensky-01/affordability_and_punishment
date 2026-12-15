@@ -116,13 +116,15 @@ However, since both plots have higher means than medians, both display at least 
 
 @fig-urbanicity-bar displays the frequency of counties in each of the regions defined by `urbanicity`. @fig-econ-region-bar does the same for California's economic regions, defined by `econ_region_grouped`. Further information on `econ_region_grouped` can be found [here](data_management.qmd).
 
+## Continuous
+
 ```{r}
 #| label: fig-total-jail-pop-hist
 #| fig-cap: "Outcome variable histograms"
 #| fig-subcap:
 #|   - "Total jail population rate (per 100k)"
 #|   - "log-transformed total jail population rate (per 100k)" 
-#| layout-ncol: 2
+#| layout-nrow: 2
 #| fig-cap-location: top
 
 mean_jail_rate <- mean(afford_grouped_log$total_jail_pop_rate, na.rm = TRUE)
@@ -160,7 +162,7 @@ afford_grouped_log |>
 #| fig-subcap:
 #|   - "Total Section 8 unit rate (per 100k)"
 #|   - "Available Section 8 unit rate (per 100k)" 
-#| layout-ncol: 2
+#| layout-row: 2
 #| fig-cap-location: top
 
 mean_unit_rate        <- mean(afford_grouped_log$total_unit_rate, na.rm = TRUE)
@@ -175,7 +177,7 @@ afford_grouped_log |>
   geom_vline(aes(xintercept = med_unit_rate), colour = "red") +
   theme_minimal() +
   labs(
-    x = NULL,
+    x = "Total Section 8 unit rate (per 100k)",
     y = "Frequency"
   ) +
   theme(legend.position="none")
@@ -187,10 +189,12 @@ afford_grouped_log |>
   geom_vline(aes(xintercept = med_unit_avail_rate), colour = "red") +
   theme_minimal() +
   labs(
-    x = NULL,
+    x = "Available Section 8 unit rate (per 100k)",
     y = "Frequency"
   )
 ```
+
+## Categorical
 
 ```{r}
 #| label: fig-urbanicity-bar
@@ -227,5 +231,141 @@ afford_grouped_log |>
     y = "Economic Region",
     x = "Frequency"
   )
+```
+
+# Bivariate Visuals
+
+The graphs below attempt to show the relationship between `log_total_jail_pop_rate` and the predictors. @fig-scatterplots-muted compares it against `available_unit_rate` (@fig-scatterplots-muted-1) and `total_unit_rate` (@fig-scatterplots-muted-2), but there is no obvious relationship between either and `log_total_jail_pop_rate`. In fact, it seems that the trends are weakly positive, but the plot does not show a linear trend.
+
+In @fig-scatterplots-colored, we can more clearly see that `urbanicity` influences the slopes between the unit rate variables and the outcome variable. @fig-scatterplots-colored-1 and @fig-scatterplots-colored-2 are nearly identical in effect, and my analysis and future [modeling](model_data.qmd) resulted in my ommitting of `total_unit_rate` from the final predictive model.
+
+In @fig-categorical-boxplots, we can observe the differences in the outcome variable ranges by region. @fig-categorical-boxplots-1 captures this through population density via `urbanicity`, and @fig-categorical-boxplots-2 does the same through `econ_region_grouped.` 
+
+Suburban and urban counties exhibit lower overall log-rates than small/mid and rural counties, and rural counties have the highest range of log-rates. Many of the economic regions have similar log-rate ranges centered around 5.75 (Southern Border, Inland SoCal, Single Counties, Northern San Joaquin, and Central Coast). However, the other economic regions show significant deviation from this center, indicating it may be an important variable for prediction.
+
+## Continuous
+
+```{r}
+#| label: fig-scatterplots-muted
+#| fig-cap: "log(jail population rate) by unit rates (per 100k)"
+#| fig-subcap:
+#|   - "By available Section 8 unit rate"
+#|   - "By total Section 8 unit rate" 
+#| fig-cap-location: top
+#| layout-nrow: 2
+
+afford_grouped_log |>
+  ggplot(aes(
+    y = log_total_jail_pop_rate,
+    x = available_unit_rate
+    )) +
+  geom_point() +
+  geom_smooth(method = "lm") + geom_smooth(se = FALSE) +
+  theme_minimal() +
+  labs(
+    x = "Available Section 8 unit rate (per 100k)",
+    y = "log(total jail population rate) (per 100k)"
+  )
+
+afford_grouped_log |>
+  filter(total_unit_rate > -0.1) |>
+  ggplot(aes(
+    y = log_total_jail_pop_rate,
+    x = total_unit_rate
+    )) +
+  geom_point() +
+  geom_smooth(method = "lm") + geom_smooth(se = FALSE) +
+  theme_minimal() +
+  labs(
+    x = "Total Section 8 unit rate (per 100k)",
+    y = "log(total jail population rate) (per 100k)"
+  )
+```
+
+```{r}
+#| label: fig-scatterplots-colored
+#| fig-cap: "log(jail population rate) by unit rates, colored by urbanicity"
+#| fig-subcap:
+#|   - "By available Section 8 unit rate"
+#|   - "By total Section 8 unit rate" 
+#| fig-cap-location: top
+#| layout-nrow: 2
+
+afford_grouped_log |>
+  ggplot(aes(
+    y = log_total_jail_pop_rate,
+    x = available_unit_rate,
+    colour = urbanicity
+    )) +
+  geom_point(size = 3, alpha = 0.75) +
+  geom_smooth(method = "lm", se = FALSE) +
+  scale_color_viridis_d() +
+  theme_minimal() +
+  theme(legend.position = "bottom") +
+  labs(
+    x = "Available Section 8 unit rate (per 100k)",
+    y = "log(total jail population rate) (per 100k)",
+    color = NULL
+  )
+
+afford_grouped_log |>
+  filter(total_unit_rate > -0.1) |>
+  ggplot(aes(
+    y = log_total_jail_pop_rate,
+    x = total_unit_rate,
+    colour = urbanicity
+    )) +
+  geom_point(size = 3) +
+  geom_smooth(method = "lm", se = FALSE) +
+  scale_color_viridis_d() +
+  theme_minimal() +
+  theme(legend.position = "bottom") +
+  labs(
+    x = "Total Section 8 unit rate (per 100k)",
+    y = "log(total jail population rate) (per 100k)",
+    color = NULL
+  )
+```
+
+## Categorical
+
+```{r}
+#| label: fig-categorical-boxplots
+#| fig-cap: "log(jail population rate) by categorical predictors"
+#| fig-subcap:
+#|   - "By urbanicity"
+#|   - "By economic region" 
+#| fig-cap-location: top
+#| layout-nrow: 2
+
+afford_grouped_log |>
+  ggplot(aes(
+    y    = urbanicity |> fct_infreq() |> fct_rev(), 
+    x    = log_total_jail_pop_rate,
+    fill = fct_infreq(urbanicity)
+    )) +
+  geom_boxplot() +
+  scale_fill_viridis_d() +
+  theme_minimal() +
+  labs(
+    x    = "log(total jail population rate) (per 100k)",
+    y    = "Urbanicity"
+  ) +
+  theme(legend.position = "none")
+
+afford_grouped_log |>
+  ggplot(aes(
+    y    = econ_region_grouped |> fct_infreq(), 
+    x    = log_total_jail_pop_rate,
+    fill = fct_infreq(econ_region_grouped)
+    )) +
+  geom_boxplot() +
+  scale_fill_viridis_d() +
+  theme_minimal() +
+  labs(
+    x    = "log(total jail population rate) (per 100k)",
+    y    = "Economic region"
+  ) +
+  theme(legend.position = "none")
 ```
 
