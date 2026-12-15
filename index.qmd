@@ -13,4 +13,4 @@ Does the availability of affordable housing affect the average total jail popula
 
 # The Method
 
-With my [selected datasets](data_sources.qmd), I used linear regression to [model](model_data.qmd) the rate of available Section 8 housing units (per 100k people) as a predictor for the average total jail population rate (per 100k people).
+With my [selected datasets](data_sources.qmd), I used linear regression to [model](model_data.qmd) the rate of available Section 8 housing units (per 100k people) as a predictor for the average total jail population rate (per 100k people). All data and charts presented are created using information from 2019 in California.
